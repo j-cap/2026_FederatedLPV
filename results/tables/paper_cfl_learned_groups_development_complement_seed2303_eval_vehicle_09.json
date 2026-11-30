@@ -1,0 +1,735 @@
+{
+  "payload": {
+    "seed": 2303,
+    "key": "vehicle_09",
+    "status": "complete",
+    "provenance": {
+      "files": {
+        "code/config/paper_cfl_heterogeneity.json": "f1da998417e75edad5dca5c647996038db17c59a1155e6f3eac7d36589dcf52b",
+        "code/experiments/paper_cfl_heterogeneity.py": "95d6f490cccf789790f114792cb1a5cacf8ded3daf8899e0e69a6c496b02337c",
+        "code/src/federated_lpv/cfl_population.py": "db0625ef33f1476fcb50476982c613cdfced9e53c798d000b3100c9d2326f081",
+        "code/experiments/paper_federated_relaxation_coverage.py": "b450872a709ccf4b7d3a96bbb70f00766f19642c7025809b949ce12fbb907e3e",
+        "code/src/federated_lpv/federated_relaxation.py": "f5929cee6d2772b42749336d691d1c0f3c1c38137c1ddeab83f333ded46d787e",
+        "code/experiments/paper_tire_relaxation_gate.py": "ef0669a1c3a09d81d2e6bdf5dd10ce91611d6e8489e8cc7484cf19aebe708003",
+        "code/experiments/paper_tire_relaxation_pilot.py": "5718343028576d423687c2a654e7c5ad9cd7a1b3270fb13c9ee203adbba195e5",
+        "code/src/federated_lpv/tire_relaxation.py": "6e0222feb164a97261f7676bda954e814e8461110c73fe8f84628013ee743198",
+        "code/src/federated_lpv/tire_relaxation_pilot.py": "c22fa3353e77d42bcf5114403979b9110d8aa83bac44efae39175e6bed77b568",
+        "code/src/federated_lpv/physical_ct_oe.py": "c7be2f076ca25c55b442df82776928723153b173e321bc2ce492b80d155e012c",
+        "code/src/federated_lpv/structured_oe.py": "922f9d460e0956d5b30112c499328434b8aa2284011ed383731dd8575bb7f7f4",
+        "code/config/paper_cfl_learned_groups.json": "d744916827fef6a79e6f19da433ad4b7fe13912a325eb88ca6e9e8913052e1f5",
+        "code/experiments/paper_cfl_learned_groups.py": "f86e85f226f7622e10e104c8f2330c029e0883c6e788882ea714802a9f70b818"
+      },
+      "runtime": {
+        "python": "3.12",
+        "packages": {
+          "numpy": "2.3.5",
+          "scipy": "1.17.0",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.8.0",
+          "threadpoolctl": "3.6.0"
+        },
+        "python_full": "3.12.15",
+        "system": "Windows",
+        "machine": "AMD64"
+      }
+    },
+    "implementation_commit": "41cc26af0861470091845cbe9620e69dfe7dfee7",
+    "parents": {
+      "paper_cfl_learned_groups_development_complement_seed2303_local_vehicle_09.json": "a454661ef10ab264850d380a4322a39b4b13b9d3b496eef922c904875020f62e",
+      "paper_cfl_learned_groups_development_complement_seed2303_group_SharedPrior_all.json": "966821ba4b25d29272c71ac79eecf64c8d2ad4848d99c4dd1fc8b39947f16a98",
+      "paper_cfl_learned_groups_development_complement_seed2303_group_OracleFamily_Compact.json": "a02a00cadda1f5c55126799f60a81ade0ed65066a741f647c2ff51853e04fd2f",
+      "paper_cfl_learned_groups_development_complement_seed2303_group_MixedGroups_2.json": "234aca80fd1ed1040dfcc259a4ee6091826ae2b56ca87ccee47c65ff27ccceac",
+      "paper_cfl_learned_groups_development_complement_seed2303_group_LearnedGroups_r1701.json": "696fa34ef495a0984c092ce7405a1017e663e53c24ab6ec962882d7f0f1d8908",
+      "paper_cfl_learned_groups_development_complement_seed2303_selection_LearnedGroups.json": "26739423900596def217b9b406bf9ddbbcca210f3f12681ad530db5b8bc92f50"
+    },
+    "cases": {
+      "v9_slow": {
+        "speed": 9,
+        "probe": "slow",
+        "region": "fleet_extrapolation",
+        "methods": {
+          "LocalOE": {
+            "yaw_rmse_deg_s": 8.121555749129055e-05,
+            "beta_rmse_deg": 0.0005782703531171048,
+            "optimizer_status": "converged"
+          },
+          "NominalPrior": {
+            "yaw_rmse_deg_s": 0.00023866813356642974,
+            "beta_rmse_deg": 0.002424240098937368,
+            "optimizer_status": "converged"
+          },
+          "SharedPrior": {
+            "yaw_rmse_deg_s": 0.0001977444810555277,
+            "beta_rmse_deg": 0.001984379761596146,
+            "optimizer_status": "converged"
+          },
+          "OracleFamily": {
+            "yaw_rmse_deg_s": 9.272739623580877e-05,
+            "beta_rmse_deg": 0.0007161644860728682,
+            "optimizer_status": "converged"
+          },
+          "MixedGroups": {
+            "yaw_rmse_deg_s": 0.00016405419609135345,
+            "beta_rmse_deg": 0.0016015206545175996,
+            "optimizer_status": "converged"
+          },
+          "Exact": {
+            "yaw_rmse_deg_s": 0.0,
+            "beta_rmse_deg": 0.0,
+            "optimizer_status": "reference"
+          },
+          "LearnedGroups": {
+            "yaw_rmse_deg_s": 7.828979821212468e-05,
+            "beta_rmse_deg": 0.00044822883581684673,
+            "optimizer_status": "converged"
+          }
+        },
+        "operating_checks_passed": true,
+        "plant_metrics": {
+          "beta_peak_deg": 0.09966672435915319,
+          "ay_peak_mps2": 0.19722599470613736,
+          "steering_rate_peak_deg_s": 0.5427329687935278
+        },
+        "trace_sha256": "6211cc41afd2b62c7193ee37f945d505dbbd689759e6eae1b59ff9a19e08dee8"
+      },
+      "v9_broadband": {
+        "speed": 9,
+        "probe": "broadband",
+        "region": "fleet_extrapolation",
+        "methods": {
+          "LocalOE": {
+            "yaw_rmse_deg_s": 0.00040384019915727654,
+            "beta_rmse_deg": 0.0004968880902048125,
+            "optimizer_status": "converged"
+          },
+          "NominalPrior": {
+            "yaw_rmse_deg_s": 0.0018028804849284615,
+            "beta_rmse_deg": 0.0020805174063394188,
+            "optimizer_status": "converged"
+          },
+          "SharedPrior": {
+            "yaw_rmse_deg_s": 0.0014820776994271113,
+            "beta_rmse_deg": 0.001704722989198446,
+            "optimizer_status": "converged"
+          },
+          "OracleFamily": {
+            "yaw_rmse_deg_s": 0.0005383813224734829,
+            "beta_rmse_deg": 0.000618686581515397,
+            "optimizer_status": "converged"
+          },
+          "MixedGroups": {
+            "yaw_rmse_deg_s": 0.0012094191932833366,
+            "beta_rmse_deg": 0.0013781632427310652,
+            "optimizer_status": "converged"
+          },
+          "Exact": {
+            "yaw_rmse_deg_s": 0.0,
+            "beta_rmse_deg": 0.0,
+            "optimizer_status": "reference"
+          },
+          "LearnedGroups": {
+            "yaw_rmse_deg_s": 0.0003256599891457345,
+            "beta_rmse_deg": 0.0003894033329204004,
+            "optimizer_status": "converged"
+          }
+        },
+        "operating_checks_passed": true,
+        "plant_metrics": {
+          "beta_peak_deg": 0.08875967435409228,
+          "ay_peak_mps2": 0.2330397304566847,
+          "steering_rate_peak_deg_s": 1.621833832618037
+        },
+        "trace_sha256": "8158a392168236a2cdfa6d635cf73d6a610919c74152990d7aeefc3d8a43619d"
+      },
+      "v13_slow": {
+        "speed": 13,
+        "probe": "slow",
+        "region": "peer_observed",
+        "methods": {
+          "LocalOE": {
+            "yaw_rmse_deg_s": 0.00011663232310976125,
+            "beta_rmse_deg": 0.001176616546702943,
+            "optimizer_status": "converged"
+          },
+          "NominalPrior": {
+            "yaw_rmse_deg_s": 0.00028043628654294926,
+            "beta_rmse_deg": 0.0048879747183290375,
+            "optimizer_status": "converged"
+          },
+          "SharedPrior": {
+            "yaw_rmse_deg_s": 0.00021731338591097975,
+            "beta_rmse_deg": 0.004003226932922288,
+            "optimizer_status": "converged"
+          },
+          "OracleFamily": {
+            "yaw_rmse_deg_s": 0.00011414285615532211,
+            "beta_rmse_deg": 0.0014536647476814095,
+            "optimizer_status": "converged"
+          },
+          "MixedGroups": {
+            "yaw_rmse_deg_s": 0.00016858593468861187,
+            "beta_rmse_deg": 0.0032333075151389735,
+            "optimizer_status": "converged"
+          },
+          "Exact": {
+            "yaw_rmse_deg_s": 0.0,
+            "beta_rmse_deg": 0.0,
+            "optimizer_status": "reference"
+          },
+          "LearnedGroups": {
+            "yaw_rmse_deg_s": 0.00012879971684310083,
+            "beta_rmse_deg": 0.0009153443857417594,
+            "optimizer_status": "converged"
+          }
+        },
+        "operating_checks_passed": true,
+        "plant_metrics": {
+          "beta_peak_deg": 0.01353693739705676,
+          "ay_peak_mps2": 0.398151270679147,
+          "steering_rate_peak_deg_s": 0.5427329687935278
+        },
+        "trace_sha256": "ef95e9caa917e1b0560ab91248ee886942eaad7087ce4406391c686438d51422"
+      },
+      "v13_broadband": {
+        "speed": 13,
+        "probe": "broadband",
+        "region": "peer_observed",
+        "methods": {
+          "LocalOE": {
+            "yaw_rmse_deg_s": 0.0003398282255581082,
+            "beta_rmse_deg": 0.0007648297887257082,
+            "optimizer_status": "converged"
+          },
+          "NominalPrior": {
+            "yaw_rmse_deg_s": 0.0014255822764424797,
+            "beta_rmse_deg": 0.0032467469525073057,
+            "optimizer_status": "converged"
+          },
+          "SharedPrior": {
+            "yaw_rmse_deg_s": 0.0011237212054454276,
+            "beta_rmse_deg": 0.002654929304147002,
+            "optimizer_status": "converged"
+          },
+          "OracleFamily": {
+            "yaw_rmse_deg_s": 0.0003799726538459724,
+            "beta_rmse_deg": 0.0009516357583655092,
+            "optimizer_status": "converged"
+          },
+          "MixedGroups": {
+            "yaw_rmse_deg_s": 0.0008752379321230439,
+            "beta_rmse_deg": 0.0021407622514776244,
+            "optimizer_status": "converged"
+          },
+          "Exact": {
+            "yaw_rmse_deg_s": 0.0,
+            "beta_rmse_deg": 0.0,
+            "optimizer_status": "reference"
+          },
+          "LearnedGroups": {
+            "yaw_rmse_deg_s": 0.0003565762602710752,
+            "beta_rmse_deg": 0.0005934615360598667,
+            "optimizer_status": "converged"
+          }
+        },
+        "operating_checks_passed": true,
+        "plant_metrics": {
+          "beta_peak_deg": 0.03160069220646926,
+          "ay_peak_mps2": 0.3721430470574705,
+          "steering_rate_peak_deg_s": 1.621833832618037
+        },
+        "trace_sha256": "9efc40306cea56ba8ee8e61032bc26145b5f095bb8e56d0f7795d435ef87f2af"
+      },
+      "v17_slow": {
+        "speed": 17,
+        "probe": "slow",
+        "region": "fleet_interpolation",
+        "methods": {
+          "LocalOE": {
+            "yaw_rmse_deg_s": 0.00020220443569292766,
+            "beta_rmse_deg": 0.0019736010403713063,
+            "optimizer_status": "converged"
+          },
+          "NominalPrior": {
+            "yaw_rmse_deg_s": 0.000318873034121392,
+            "beta_rmse_deg": 0.008081390506684803,
+            "optimizer_status": "converged"
+          },
+          "SharedPrior": {
+            "yaw_rmse_deg_s": 0.0002114777049906477,
+            "beta_rmse_deg": 0.0066249522112810785,
+            "optimizer_status": "converged"
+          },
+          "OracleFamily": {
+            "yaw_rmse_deg_s": 0.00017416038762639002,
+            "beta_rmse_deg": 0.002429992652649582,
+            "optimizer_status": "converged"
+          },
+          "MixedGroups": {
+            "yaw_rmse_deg_s": 0.00013159258381351135,
+            "beta_rmse_deg": 0.005357986182645981,
+            "optimizer_status": "converged"
+          },
+          "Exact": {
+            "yaw_rmse_deg_s": 0.0,
+            "beta_rmse_deg": 0.0,
+            "optimizer_status": "reference"
+          },
+          "LearnedGroups": {
+            "yaw_rmse_deg_s": 0.00023605187749469014,
+            "beta_rmse_deg": 0.001544649721933398,
+            "optimizer_status": "converged"
+          }
+        },
+        "operating_checks_passed": true,
+        "plant_metrics": {
+          "beta_peak_deg": 0.15309539507829345,
+          "ay_peak_mps2": 0.6594632485144616,
+          "steering_rate_peak_deg_s": 0.5427329687935278
+        },
+        "trace_sha256": "2b06bc3b6086574a2f41fcd09df30dbdd61c02e45fabde060ba785144dded300"
+      },
+      "v17_broadband": {
+        "speed": 17,
+        "probe": "broadband",
+        "region": "fleet_interpolation",
+        "methods": {
+          "LocalOE": {
+            "yaw_rmse_deg_s": 0.0007991870118520993,
+            "beta_rmse_deg": 0.0010937041406810957,
+            "optimizer_status": "converged"
+          },
+          "NominalPrior": {
+            "yaw_rmse_deg_s": 0.0010164417153221003,
+            "beta_rmse_deg": 0.004656374944681689,
+            "optimizer_status": "converged"
+          },
+          "SharedPrior": {
+            "yaw_rmse_deg_s": 0.0008486291011422024,
+            "beta_rmse_deg": 0.003804276091024171,
+            "optimizer_status": "converged"
+          },
+          "OracleFamily": {
+            "yaw_rmse_deg_s": 0.0007694068379459921,
+            "beta_rmse_deg": 0.0013594838626144255,
+            "optimizer_status": "converged"
+          },
+          "MixedGroups": {
+            "yaw_rmse_deg_s": 0.000753643752391269,
+            "beta_rmse_deg": 0.0030646169799851374,
+            "optimizer_status": "converged"
+          },
+          "Exact": {
+            "yaw_rmse_deg_s": 0.0,
+            "beta_rmse_deg": 0.0,
+            "optimizer_status": "reference"
+          },
+          "LearnedGroups": {
+            "yaw_rmse_deg_s": 0.0008516261629370209,
+            "beta_rmse_deg": 0.0008475843798921468,
+            "optimizer_status": "converged"
+          }
+        },
+        "operating_checks_passed": true,
+        "plant_metrics": {
+          "beta_peak_deg": 0.1524872041557301,
+          "ay_peak_mps2": 0.527615225968173,
+          "steering_rate_peak_deg_s": 1.621833832618037
+        },
+        "trace_sha256": "ee649e5c025a5cf8c0a3445e3982a3005a60f353e9bb3f6c139212355b84bf82"
+      },
+      "v21_slow": {
+        "speed": 21,
+        "probe": "slow",
+        "region": "peer_observed",
+        "methods": {
+          "LocalOE": {
+            "yaw_rmse_deg_s": 0.0003508370165271777,
+            "beta_rmse_deg": 0.002970723032324378,
+            "optimizer_status": "converged"
+          },
+          "NominalPrior": {
+            "yaw_rmse_deg_s": 0.00045322488555152887,
+            "beta_rmse_deg": 0.01190070484005348,
+            "optimizer_status": "converged"
+          },
+          "SharedPrior": {
+            "yaw_rmse_deg_s": 0.00027525202635196187,
+            "beta_rmse_deg": 0.009770979388753247,
+            "optimizer_status": "converged"
+          },
+          "OracleFamily": {
+            "yaw_rmse_deg_s": 0.00029980917207670965,
+            "beta_rmse_deg": 0.0036398486117092724,
+            "optimizer_status": "converged"
+          },
+          "MixedGroups": {
+            "yaw_rmse_deg_s": 0.00014131767896980458,
+            "beta_rmse_deg": 0.00791928935242624,
+            "optimizer_status": "converged"
+          },
+          "Exact": {
+            "yaw_rmse_deg_s": 0.0,
+            "beta_rmse_deg": 0.0,
+            "optimizer_status": "reference"
+          },
+          "LearnedGroups": {
+            "yaw_rmse_deg_s": 0.00040696368835518886,
+            "beta_rmse_deg": 0.0023463186500360016,
+            "optimizer_status": "converged"
+          }
+        },
+        "operating_checks_passed": true,
+        "plant_metrics": {
+          "beta_peak_deg": 0.3244042073697067,
+          "ay_peak_mps2": 0.9715863262438911,
+          "steering_rate_peak_deg_s": 0.5427329687935278
+        },
+        "trace_sha256": "6cefe024137a8e6a6f29f91d46a49583239685728d38a82631a233903e19114a"
+      },
+      "v21_broadband": {
+        "speed": 21,
+        "probe": "broadband",
+        "region": "peer_observed",
+        "methods": {
+          "LocalOE": {
+            "yaw_rmse_deg_s": 0.0013418182064262854,
+            "beta_rmse_deg": 0.001434196939878047,
+            "optimizer_status": "converged"
+          },
+          "NominalPrior": {
+            "yaw_rmse_deg_s": 0.0012482962155292811,
+            "beta_rmse_deg": 0.006111774116903745,
+            "optimizer_status": "converged"
+          },
+          "SharedPrior": {
+            "yaw_rmse_deg_s": 0.0012167527896358532,
+            "beta_rmse_deg": 0.004990239333643368,
+            "optimizer_status": "converged"
+          },
+          "OracleFamily": {
+            "yaw_rmse_deg_s": 0.0013277751711460162,
+            "beta_rmse_deg": 0.0017811202569449976,
+            "optimizer_status": "converged"
+          },
+          "MixedGroups": {
+            "yaw_rmse_deg_s": 0.001223427552666945,
+            "beta_rmse_deg": 0.0040176112352697775,
+            "optimizer_status": "converged"
+          },
+          "Exact": {
+            "yaw_rmse_deg_s": 0.0,
+            "beta_rmse_deg": 0.0,
+            "optimizer_status": "reference"
+          },
+          "LearnedGroups": {
+            "yaw_rmse_deg_s": 0.0013888010988887724,
+            "beta_rmse_deg": 0.0011121309448548012,
+            "optimizer_status": "converged"
+          }
+        },
+        "operating_checks_passed": true,
+        "plant_metrics": {
+          "beta_peak_deg": 0.273878677077571,
+          "ay_peak_mps2": 0.6917768526208952,
+          "steering_rate_peak_deg_s": 1.621833832618037
+        },
+        "trace_sha256": "9854da228ef4b8ba0033cf9db727fadc901bac8187c578d569c6cc3842395380"
+      },
+      "v25_slow": {
+        "speed": 25,
+        "probe": "slow",
+        "region": "fleet_interpolation",
+        "methods": {
+          "LocalOE": {
+            "yaw_rmse_deg_s": 0.0005770786274800889,
+            "beta_rmse_deg": 0.004186533941183204,
+            "optimizer_status": "converged"
+          },
+          "NominalPrior": {
+            "yaw_rmse_deg_s": 0.000766419720623465,
+            "beta_rmse_deg": 0.01625931453550073,
+            "optimizer_status": "converged"
+          },
+          "SharedPrior": {
+            "yaw_rmse_deg_s": 0.0005121123433984662,
+            "beta_rmse_deg": 0.013380069695863927,
+            "optimizer_status": "converged"
+          },
+          "OracleFamily": {
+            "yaw_rmse_deg_s": 0.0005081978258454197,
+            "beta_rmse_deg": 0.005095713901596594,
+            "optimizer_status": "converged"
+          },
+          "MixedGroups": {
+            "yaw_rmse_deg_s": 0.0003409210109445843,
+            "beta_rmse_deg": 0.010878602862920597,
+            "optimizer_status": "converged"
+          },
+          "Exact": {
+            "yaw_rmse_deg_s": 0.0,
+            "beta_rmse_deg": 0.0,
+            "optimizer_status": "reference"
+          },
+          "LearnedGroups": {
+            "yaw_rmse_deg_s": 0.000656522954388823,
+            "beta_rmse_deg": 0.003348366344673202,
+            "optimizer_status": "converged"
+          }
+        },
+        "operating_checks_passed": true,
+        "plant_metrics": {
+          "beta_peak_deg": 0.5195419645471796,
+          "ay_peak_mps2": 1.3244019494842771,
+          "steering_rate_peak_deg_s": 0.5427329687935278
+        },
+        "trace_sha256": "1257c483926bb3a770c6e5824a59c3c96c29f2f7fb0552a51dd6de63d9accc3e"
+      },
+      "v25_broadband": {
+        "speed": 25,
+        "probe": "broadband",
+        "region": "fleet_interpolation",
+        "methods": {
+          "LocalOE": {
+            "yaw_rmse_deg_s": 0.0018500101050420408,
+            "beta_rmse_deg": 0.0017708917993637847,
+            "optimizer_status": "converged"
+          },
+          "NominalPrior": {
+            "yaw_rmse_deg_s": 0.0019103370757498582,
+            "beta_rmse_deg": 0.00752442635158824,
+            "optimizer_status": "converged"
+          },
+          "SharedPrior": {
+            "yaw_rmse_deg_s": 0.0018728736205137488,
+            "beta_rmse_deg": 0.006142062574036618,
+            "optimizer_status": "converged"
+          },
+          "OracleFamily": {
+            "yaw_rmse_deg_s": 0.0018651303764152156,
+            "beta_rmse_deg": 0.0021960403573067426,
+            "optimizer_status": "converged"
+          },
+          "MixedGroups": {
+            "yaw_rmse_deg_s": 0.0018601135762997339,
+            "beta_rmse_deg": 0.0049443932317155895,
+            "optimizer_status": "converged"
+          },
+          "Exact": {
+            "yaw_rmse_deg_s": 0.0,
+            "beta_rmse_deg": 0.0,
+            "optimizer_status": "reference"
+          },
+          "LearnedGroups": {
+            "yaw_rmse_deg_s": 0.0018827857675441635,
+            "beta_rmse_deg": 0.0013765708048583474,
+            "optimizer_status": "converged"
+          }
+        },
+        "operating_checks_passed": true,
+        "plant_metrics": {
+          "beta_peak_deg": 0.3900523695684383,
+          "ay_peak_mps2": 0.8583687740316555,
+          "steering_rate_peak_deg_s": 1.621833832618037
+        },
+        "trace_sha256": "10447b11c6dd472222d1ac2caf1f91f3aca424efc9c90577a0f5947e8630fdb4"
+      },
+      "v29_slow": {
+        "speed": 29,
+        "probe": "slow",
+        "region": "local_observed",
+        "methods": {
+          "LocalOE": {
+            "yaw_rmse_deg_s": 0.0009237088022129394,
+            "beta_rmse_deg": 0.005659920983696165,
+            "optimizer_status": "converged"
+          },
+          "NominalPrior": {
+            "yaw_rmse_deg_s": 0.001281858318120315,
+            "beta_rmse_deg": 0.021098773763377206,
+            "optimizer_status": "converged"
+          },
+          "SharedPrior": {
+            "yaw_rmse_deg_s": 0.0009355133123931762,
+            "beta_rmse_deg": 0.017417444359710415,
+            "optimizer_status": "converged"
+          },
+          "OracleFamily": {
+            "yaw_rmse_deg_s": 0.0008445033174767802,
+            "beta_rmse_deg": 0.0068317283179187855,
+            "optimizer_status": "converged"
+          },
+          "MixedGroups": {
+            "yaw_rmse_deg_s": 0.0007124989865143604,
+            "beta_rmse_deg": 0.014222488084379608,
+            "optimizer_status": "converged"
+          },
+          "Exact": {
+            "yaw_rmse_deg_s": 0.0,
+            "beta_rmse_deg": 0.0,
+            "optimizer_status": "reference"
+          },
+          "LearnedGroups": {
+            "yaw_rmse_deg_s": 0.0010288071569715584,
+            "beta_rmse_deg": 0.0045995263505334665,
+            "optimizer_status": "converged"
+          }
+        },
+        "operating_checks_passed": true,
+        "plant_metrics": {
+          "beta_peak_deg": 0.7342319005712431,
+          "ay_peak_mps2": 1.7079354277180752,
+          "steering_rate_peak_deg_s": 0.5427329687935278
+        },
+        "trace_sha256": "b833f678cb8a80fcb318a1e3a1bd6f56cdbd6419982c1b279547e3aac151547d"
+      },
+      "v29_broadband": {
+        "speed": 29,
+        "probe": "broadband",
+        "region": "local_observed",
+        "methods": {
+          "LocalOE": {
+            "yaw_rmse_deg_s": 0.0022833376259541625,
+            "beta_rmse_deg": 0.0020988624784980025,
+            "optimizer_status": "converged"
+          },
+          "NominalPrior": {
+            "yaw_rmse_deg_s": 0.002642103597230588,
+            "beta_rmse_deg": 0.008850933184133056,
+            "optimizer_status": "converged"
+          },
+          "SharedPrior": {
+            "yaw_rmse_deg_s": 0.002543493960860004,
+            "beta_rmse_deg": 0.007225962633350888,
+            "optimizer_status": "converged"
+          },
+          "OracleFamily": {
+            "yaw_rmse_deg_s": 0.002329453257021864,
+            "beta_rmse_deg": 0.0025969824951519657,
+            "optimizer_status": "converged"
+          },
+          "MixedGroups": {
+            "yaw_rmse_deg_s": 0.002474126381525435,
+            "beta_rmse_deg": 0.0058194980799226885,
+            "optimizer_status": "converged"
+          },
+          "Exact": {
+            "yaw_rmse_deg_s": 0.0,
+            "beta_rmse_deg": 0.0,
+            "optimizer_status": "reference"
+          },
+          "LearnedGroups": {
+            "yaw_rmse_deg_s": 0.002296646036149318,
+            "beta_rmse_deg": 0.0016384920137981862,
+            "optimizer_status": "converged"
+          }
+        },
+        "operating_checks_passed": true,
+        "plant_metrics": {
+          "beta_peak_deg": 0.49928883136086166,
+          "ay_peak_mps2": 1.0227436297911399,
+          "steering_rate_peak_deg_s": 1.621833832618037
+        },
+        "trace_sha256": "909204316043f94c5c02ecb95e9eba199158f20fbc5d0f2fb969a4c5a3567834"
+      },
+      "v33_slow": {
+        "speed": 33,
+        "probe": "slow",
+        "region": "fleet_extrapolation",
+        "methods": {
+          "LocalOE": {
+            "yaw_rmse_deg_s": 0.0014714864151212435,
+            "beta_rmse_deg": 0.007451739275851566,
+            "optimizer_status": "converged"
+          },
+          "NominalPrior": {
+            "yaw_rmse_deg_s": 0.002031359566449317,
+            "beta_rmse_deg": 0.026394784007603103,
+            "optimizer_status": "converged"
+          },
+          "SharedPrior": {
+            "yaw_rmse_deg_s": 0.0015805049286391965,
+            "beta_rmse_deg": 0.02187966145832314,
+            "optimizer_status": "converged"
+          },
+          "OracleFamily": {
+            "yaw_rmse_deg_s": 0.0013934004164107396,
+            "beta_rmse_deg": 0.008905614881053103,
+            "optimizer_status": "converged"
+          },
+          "MixedGroups": {
+            "yaw_rmse_deg_s": 0.0012999443748007904,
+            "beta_rmse_deg": 0.017966613039809027,
+            "optimizer_status": "converged"
+          },
+          "Exact": {
+            "yaw_rmse_deg_s": 0.0,
+            "beta_rmse_deg": 0.0,
+            "optimizer_status": "reference"
+          },
+          "LearnedGroups": {
+            "yaw_rmse_deg_s": 0.0016077478743525195,
+            "beta_rmse_deg": 0.006170671207771026,
+            "optimizer_status": "converged"
+          }
+        },
+        "operating_checks_passed": true,
+        "plant_metrics": {
+          "beta_peak_deg": 0.964751150222944,
+          "ay_peak_mps2": 2.112684630750998,
+          "steering_rate_peak_deg_s": 0.5427329687935278
+        },
+        "trace_sha256": "6543acf00bc2c2332ef6cd68d09a2138b4c078df8de8d9a1e1c5f0bd8069dabd"
+      },
+      "v33_broadband": {
+        "speed": 33,
+        "probe": "broadband",
+        "region": "fleet_extrapolation",
+        "methods": {
+          "LocalOE": {
+            "yaw_rmse_deg_s": 0.0026188894853794806,
+            "beta_rmse_deg": 0.0024180536532485684,
+            "optimizer_status": "converged"
+          },
+          "NominalPrior": {
+            "yaw_rmse_deg_s": 0.0033289577521075173,
+            "beta_rmse_deg": 0.010072117261110592,
+            "optimizer_status": "converged"
+          },
+          "SharedPrior": {
+            "yaw_rmse_deg_s": 0.0031492932591505912,
+            "beta_rmse_deg": 0.008227749461432787,
+            "optimizer_status": "converged"
+          },
+          "OracleFamily": {
+            "yaw_rmse_deg_s": 0.0026945091390603686,
+            "beta_rmse_deg": 0.0029829603643322976,
+            "optimizer_status": "converged"
+          },
+          "MixedGroups": {
+            "yaw_rmse_deg_s": 0.003008856599122444,
+            "beta_rmse_deg": 0.006633015740331182,
+            "optimizer_status": "converged"
+          },
+          "Exact": {
+            "yaw_rmse_deg_s": 0.0,
+            "beta_rmse_deg": 0.0,
+            "optimizer_status": "reference"
+          },
+          "LearnedGroups": {
+            "yaw_rmse_deg_s": 0.0026083956750248822,
+            "beta_rmse_deg": 0.0018990686493378908,
+            "optimizer_status": "converged"
+          }
+        },
+        "operating_checks_passed": true,
+        "plant_metrics": {
+          "beta_peak_deg": 0.6011518025709373,
+          "ay_peak_mps2": 1.1887920270084038,
+          "steering_rate_peak_deg_s": 1.621833832618037
+        },
+        "trace_sha256": "3b799e377b349539e042e914ee110d98f88ae7cff66b0fde6247ceddfb5056c3"
+      }
+    }
+  },
+  "payload_sha256": "42896a52e211fca6a0c05229fe2d83be56589f2ddc514dd25d531b2070c1c9f9"
+}
