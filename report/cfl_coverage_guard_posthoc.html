@@ -1,0 +1,530 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coverage safeguard: post-hoc diagnostic</title><style>body{font:17px/1.6 system-ui;background:#edf2f5;color:#193443}main{max-width:1080px;margin:auto;background:white;padding:30px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}.scroll{overflow:auto}pre{white-space:pre-wrap}.note{background:#fff0d6;padding:16px}</style><main>
+<h1>Coverage safeguard: post-hoc diagnostic</h1><p class="note">This rule was proposed after inspecting the failed confirmation. All intervals are descriptive. No new confirmation or change to the original failed decision is claimed.</p>
+<p>Use LearnedGroups inside the closed interval of its assigned group's training speeds; otherwise use the same vehicle's frozen SharedPrior prediction. Apply the rule to both conditions and all speeds. Only group membership, observed training speeds and the requested speed enter routing.</p>
+<p>A single observed speed supports that speed only. Bracketing speeds support interpolation. Beyond the full fleet's observed range every group falls back to SharedPrior; that baseline is also extrapolating, so the guard is not an accuracy or safety certificate.</p>
+<h2>development: primary unseen-speed prediction</h2><div class="scroll"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Mean yaw-rate RMSE [deg/s]</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>LocalOE</th>
+      <td>0.008931</td>
+    </tr>
+    <tr>
+      <th>NominalPrior</th>
+      <td>0.007742</td>
+    </tr>
+    <tr>
+      <th>SharedPrior</th>
+      <td>0.007777</td>
+    </tr>
+    <tr>
+      <th>MixedGroups</th>
+      <td>0.007988</td>
+    </tr>
+    <tr>
+      <th>LearnedGroups</th>
+      <td>0.005307</td>
+    </tr>
+    <tr>
+      <th>CoverageGuard</th>
+      <td>0.005307</td>
+    </tr>
+    <tr>
+      <th>OracleFamily</th>
+      <td>0.004850</td>
+    </tr>
+  </tbody>
+</table></div><p>Primary forecasts falling back: 0. Client list: [].</p><h3>Paired low-speed targets</h3><div class="scroll"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>complement</th>
+      <th>same13</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>CoverageGuard</th>
+      <td>0.011094</td>
+      <td>0.020943</td>
+    </tr>
+    <tr>
+      <th>LearnedGroups</th>
+      <td>0.011094</td>
+      <td>0.015954</td>
+    </tr>
+    <tr>
+      <th>LocalOE</th>
+      <td>0.020704</td>
+      <td>0.020704</td>
+    </tr>
+    <tr>
+      <th>MixedGroups</th>
+      <td>0.017053</td>
+      <td>0.020317</td>
+    </tr>
+    <tr>
+      <th>NominalPrior</th>
+      <td>0.016842</td>
+      <td>0.016842</td>
+    </tr>
+    <tr>
+      <th>OracleFamily</th>
+      <td>0.010032</td>
+      <td>0.013164</td>
+    </tr>
+    <tr>
+      <th>SharedPrior</th>
+      <td>0.016805</td>
+      <td>0.020943</td>
+    </tr>
+  </tbody>
+</table></div><h3>Descriptive comparisons</h3><pre>{
+  "LearnedGroups": {
+    "mean_reduction_deg_s": 0.0,
+    "gain_percent": 0.0,
+    "fleets_improved": 0,
+    "vehicles_improved": 0,
+    "descriptive_fleet_interval_deg_s": [
+      0.0,
+      0.0
+    ]
+  },
+  "SharedPrior": {
+    "mean_reduction_deg_s": 0.002470836225306149,
+    "gain_percent": 31.769620753415182,
+    "fleets_improved": 3,
+    "vehicles_improved": 38,
+    "descriptive_fleet_interval_deg_s": [
+      0.0014262465620135355,
+      0.0033590048951158253
+    ]
+  },
+  "NominalPrior": {
+    "mean_reduction_deg_s": 0.0024356454071693128,
+    "gain_percent": 31.459490049028393,
+    "fleets_improved": 3,
+    "vehicles_improved": 39,
+    "descriptive_fleet_interval_deg_s": [
+      0.001282024643671954,
+      0.003485015178933721
+    ]
+  },
+  "LocalOE": {
+    "mean_reduction_deg_s": 0.00362450243074039,
+    "gain_percent": 40.583291651650086,
+    "fleets_improved": 3,
+    "vehicles_improved": 37,
+    "descriptive_fleet_interval_deg_s": [
+      0.0019678005677175956,
+      0.004685663627178782
+    ]
+  },
+  "MixedGroups": {
+    "mean_reduction_deg_s": 0.0026818555594908893,
+    "gain_percent": 33.57198108189405,
+    "fleets_improved": 3,
+    "vehicles_improved": 38,
+    "descriptive_fleet_interval_deg_s": [
+      0.001662112003656807,
+      0.0036478819070894625
+    ]
+  }
+}</pre><h2>confirmation: primary unseen-speed prediction</h2><div class="scroll"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Mean yaw-rate RMSE [deg/s]</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>LocalOE</th>
+      <td>0.011615</td>
+    </tr>
+    <tr>
+      <th>NominalPrior</th>
+      <td>0.008335</td>
+    </tr>
+    <tr>
+      <th>SharedPrior</th>
+      <td>0.008260</td>
+    </tr>
+    <tr>
+      <th>MixedGroups</th>
+      <td>0.008729</td>
+    </tr>
+    <tr>
+      <th>LearnedGroups</th>
+      <td>0.007442</td>
+    </tr>
+    <tr>
+      <th>CoverageGuard</th>
+      <td>0.007012</td>
+    </tr>
+    <tr>
+      <th>OracleFamily</th>
+      <td>0.006154</td>
+    </tr>
+  </tbody>
+</table></div><p>Primary forecasts falling back: 8. Client list: [{'seed': 2402, 'client': 'vehicle_07', 'family': 'Sport'}, {'seed': 2402, 'client': 'vehicle_08', 'family': 'Sport'}].</p><h3>Paired low-speed targets</h3><div class="scroll"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>complement</th>
+      <th>same13</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>CoverageGuard</th>
+      <td>0.014727</td>
+      <td>0.019958</td>
+    </tr>
+    <tr>
+      <th>LearnedGroups</th>
+      <td>0.016017</td>
+      <td>0.018718</td>
+    </tr>
+    <tr>
+      <th>LocalOE</th>
+      <td>0.025133</td>
+      <td>0.025133</td>
+    </tr>
+    <tr>
+      <th>MixedGroups</th>
+      <td>0.018309</td>
+      <td>0.020705</td>
+    </tr>
+    <tr>
+      <th>NominalPrior</th>
+      <td>0.017503</td>
+      <td>0.017503</td>
+    </tr>
+    <tr>
+      <th>OracleFamily</th>
+      <td>0.012805</td>
+      <td>0.013869</td>
+    </tr>
+    <tr>
+      <th>SharedPrior</th>
+      <td>0.017240</td>
+      <td>0.019958</td>
+    </tr>
+  </tbody>
+</table></div><h3>Descriptive comparisons</h3><pre>{
+  "LearnedGroups": {
+    "mean_reduction_deg_s": 0.00043022885378572317,
+    "gain_percent": 5.781149986183309,
+    "fleets_improved": 1,
+    "vehicles_improved": 2,
+    "descriptive_fleet_interval_deg_s": [
+      0.0,
+      0.0012906865613571694
+    ]
+  },
+  "SharedPrior": {
+    "mean_reduction_deg_s": 0.0012485106381740665,
+    "gain_percent": 15.114762265561188,
+    "fleets_improved": 9,
+    "vehicles_improved": 116,
+    "descriptive_fleet_interval_deg_s": [
+      0.0006024639478916245,
+      0.001914770928550039
+    ]
+  },
+  "NominalPrior": {
+    "mean_reduction_deg_s": 0.001323581726543554,
+    "gain_percent": 15.879275120320212,
+    "fleets_improved": 9,
+    "vehicles_improved": 124,
+    "descriptive_fleet_interval_deg_s": [
+      0.0007078426338513983,
+      0.0019385162812323815
+    ]
+  },
+  "LocalOE": {
+    "mean_reduction_deg_s": 0.004603437297199946,
+    "gain_percent": 39.6330982076113,
+    "fleets_improved": 10,
+    "vehicles_improved": 128,
+    "descriptive_fleet_interval_deg_s": [
+      0.002932569004737966,
+      0.006573747610205838
+    ]
+  },
+  "MixedGroups": {
+    "mean_reduction_deg_s": 0.0017170743560254436,
+    "gain_percent": 19.671434017703938,
+    "fleets_improved": 10,
+    "vehicles_improved": 117,
+    "descriptive_fleet_interval_deg_s": [
+      0.001154986960628761,
+      0.002313485883704679
+    ]
+  }
+}</pre><h2>Routing and primary fallback cases</h2><div class="scroll"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>cohort</th>
+      <th>condition</th>
+      <th>region</th>
+      <th>source_method</th>
+      <th>outside_fleet_support</th>
+      <th>case_count</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>development</td>
+      <td>complement</td>
+      <td>fleet_extrapolation</td>
+      <td>SharedPrior</td>
+      <td>True</td>
+      <td>216</td>
+    </tr>
+    <tr>
+      <td>development</td>
+      <td>complement</td>
+      <td>fleet_interpolation</td>
+      <td>LearnedGroups</td>
+      <td>False</td>
+      <td>216</td>
+    </tr>
+    <tr>
+      <td>development</td>
+      <td>complement</td>
+      <td>local_observed</td>
+      <td>LearnedGroups</td>
+      <td>False</td>
+      <td>108</td>
+    </tr>
+    <tr>
+      <td>development</td>
+      <td>complement</td>
+      <td>peer_observed</td>
+      <td>LearnedGroups</td>
+      <td>False</td>
+      <td>216</td>
+    </tr>
+    <tr>
+      <td>development</td>
+      <td>same13</td>
+      <td>fleet_extrapolation</td>
+      <td>SharedPrior</td>
+      <td>True</td>
+      <td>216</td>
+    </tr>
+    <tr>
+      <td>development</td>
+      <td>same13</td>
+      <td>local_observed</td>
+      <td>LearnedGroups</td>
+      <td>False</td>
+      <td>36</td>
+    </tr>
+    <tr>
+      <td>confirmation</td>
+      <td>complement</td>
+      <td>fleet_extrapolation</td>
+      <td>SharedPrior</td>
+      <td>True</td>
+      <td>720</td>
+    </tr>
+    <tr>
+      <td>confirmation</td>
+      <td>complement</td>
+      <td>fleet_interpolation</td>
+      <td>LearnedGroups</td>
+      <td>False</td>
+      <td>712</td>
+    </tr>
+    <tr>
+      <td>confirmation</td>
+      <td>complement</td>
+      <td>fleet_interpolation</td>
+      <td>SharedPrior</td>
+      <td>False</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td>confirmation</td>
+      <td>complement</td>
+      <td>local_observed</td>
+      <td>LearnedGroups</td>
+      <td>False</td>
+      <td>360</td>
+    </tr>
+    <tr>
+      <td>confirmation</td>
+      <td>complement</td>
+      <td>peer_observed</td>
+      <td>LearnedGroups</td>
+      <td>False</td>
+      <td>712</td>
+    </tr>
+    <tr>
+      <td>confirmation</td>
+      <td>complement</td>
+      <td>peer_observed</td>
+      <td>SharedPrior</td>
+      <td>False</td>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td>confirmation</td>
+      <td>same13</td>
+      <td>fleet_extrapolation</td>
+      <td>SharedPrior</td>
+      <td>True</td>
+      <td>720</td>
+    </tr>
+    <tr>
+      <td>confirmation</td>
+      <td>same13</td>
+      <td>local_observed</td>
+      <td>LearnedGroups</td>
+      <td>False</td>
+      <td>120</td>
+    </tr>
+  </tbody>
+</table><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>cohort</th>
+      <th>condition</th>
+      <th>seed</th>
+      <th>client</th>
+      <th>speed</th>
+      <th>probe</th>
+      <th>family</th>
+      <th>group</th>
+      <th>support_min_mps</th>
+      <th>support_max_mps</th>
+      <th>source_method</th>
+      <th>yaw_rmse_deg_s</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>confirmation</td>
+      <td>complement</td>
+      <td>2402</td>
+      <td>vehicle_07</td>
+      <td>21</td>
+      <td>slow</td>
+      <td>Sport</td>
+      <td>1</td>
+      <td>13.0</td>
+      <td>13.0</td>
+      <td>SharedPrior</td>
+      <td>0.003874</td>
+    </tr>
+    <tr>
+      <td>confirmation</td>
+      <td>complement</td>
+      <td>2402</td>
+      <td>vehicle_07</td>
+      <td>21</td>
+      <td>broadband</td>
+      <td>Sport</td>
+      <td>1</td>
+      <td>13.0</td>
+      <td>13.0</td>
+      <td>SharedPrior</td>
+      <td>0.020424</td>
+    </tr>
+    <tr>
+      <td>confirmation</td>
+      <td>complement</td>
+      <td>2402</td>
+      <td>vehicle_07</td>
+      <td>29</td>
+      <td>slow</td>
+      <td>Sport</td>
+      <td>1</td>
+      <td>13.0</td>
+      <td>13.0</td>
+      <td>SharedPrior</td>
+      <td>0.014779</td>
+    </tr>
+    <tr>
+      <td>confirmation</td>
+      <td>complement</td>
+      <td>2402</td>
+      <td>vehicle_07</td>
+      <td>29</td>
+      <td>broadband</td>
+      <td>Sport</td>
+      <td>1</td>
+      <td>13.0</td>
+      <td>13.0</td>
+      <td>SharedPrior</td>
+      <td>0.057270</td>
+    </tr>
+    <tr>
+      <td>confirmation</td>
+      <td>complement</td>
+      <td>2402</td>
+      <td>vehicle_08</td>
+      <td>21</td>
+      <td>slow</td>
+      <td>Sport</td>
+      <td>1</td>
+      <td>13.0</td>
+      <td>13.0</td>
+      <td>SharedPrior</td>
+      <td>0.003253</td>
+    </tr>
+    <tr>
+      <td>confirmation</td>
+      <td>complement</td>
+      <td>2402</td>
+      <td>vehicle_08</td>
+      <td>21</td>
+      <td>broadband</td>
+      <td>Sport</td>
+      <td>1</td>
+      <td>13.0</td>
+      <td>13.0</td>
+      <td>SharedPrior</td>
+      <td>0.018525</td>
+    </tr>
+    <tr>
+      <td>confirmation</td>
+      <td>complement</td>
+      <td>2402</td>
+      <td>vehicle_08</td>
+      <td>29</td>
+      <td>slow</td>
+      <td>Sport</td>
+      <td>1</td>
+      <td>13.0</td>
+      <td>13.0</td>
+      <td>SharedPrior</td>
+      <td>0.007933</td>
+    </tr>
+    <tr>
+      <td>confirmation</td>
+      <td>complement</td>
+      <td>2402</td>
+      <td>vehicle_08</td>
+      <td>29</td>
+      <td>broadband</td>
+      <td>Sport</td>
+      <td>1</td>
+      <td>13.0</td>
+      <td>13.0</td>
+      <td>SharedPrior</td>
+      <td>0.033882</td>
+    </tr>
+  </tbody>
+</table></div>
+<h2>Interpretation limits</h2><p>Check both sides of the paired comparison: falling back can improve the complementary condition and worsen the same-speed condition. A larger coverage contrast alone is not evidence that every prediction improves. Family means, tails and regions are saved separately. The source confirmation's incomplete oracle references remain labelled in its original report. SharedPrior and selected LearnedGroups forecasts used by this guard are converged.</p>
+<p>Stored whole-case errors can be replayed exactly because speed and routing are constant within each test case. This does not test switching models during a changing-speed rollout, closed-loop stability or real nonlinear model mismatch. Original models, assignments, source cases and frozen results are unchanged. No optimizer or simulator is called.</p></main></html>
