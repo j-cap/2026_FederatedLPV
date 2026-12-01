@@ -89,7 +89,30 @@ exact copying of both saved RMSE metrics, archived primary means and original
 decisions. An isolated checkout reconstructed every diagnostic table, report,
 execution manifest and analysis manifest with identical hashes (12 files).
 The existing routing command was also checked for idempotent reuse. These
-checks ran on Linux; native Windows execution was not tested.
+initial checks ran on Linux at commit `b42806a`.
+
+### Windows replay review, 2026-12-01
+
+User commit `938747e` reran the analysis on Windows, Python 3.12.15. Comparing
+its manifests with `b42806a` verifies identical cohort statistics, routing
+execution, table hashes and report hash. The analysis manifest changes only
+its analysis runtime; the audit records the new manifest hash and omits the
+optional isolated-checkout receipt. No new fleets, fit or test predictions
+were added. This confirms reproducibility of the saved-case analysis across
+platforms, without adding independent scientific evidence.
+
+The original auditor wrote `native_windows_tested: false` as a constant. That
+field did not inspect the runtime. It is now replaced by explicit
+`source_analysis_runtime` and `audit_runtime` records, keeping the Windows
+analysis separate from a later Linux audit. The original pre-execution
+validation receipt remains unchanged and correctly records its Linux tests.
+The original Windows analysis manifest is preserved.
+
+The scientific assessment above is unchanged: the safeguard removes a
+specific support failure, its incremental primary benefit occurs in one
+fleet, and Compact, worst-vehicle and extrapolation failures remain. Freeze
+the rule before evaluating fresh fleets; do not treat this replay as a new
+confirmation or tune the rule using these outcomes.
 
 ```bat
 python code\experiments\audit_cfl_coverage_guard_posthoc.py

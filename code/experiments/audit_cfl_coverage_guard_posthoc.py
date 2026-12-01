@@ -62,7 +62,9 @@ def audit(replay_root=None):
     payload=dict(status='posthoc_diagnostic_integrity_passed',independent_confirmation=False,
         audit_script_sha256=guard.file_hash(Path(__file__)),original_evidence_unchanged=True,
         source_manifest_sha256=cfg['source_sha256'],cohorts=checks,new_optimizer_calls=0,new_simulations=0,
-        output_files_verified=len(files),native_windows_tested=False,
+        output_files_verified=len(files),
+        source_analysis_runtime=analysis['analysis_runtime'],
+        audit_runtime=guard.identity()['runtime'],
         execution_sha256=guard.file_hash(guard.path('execution')),
         analysis_sha256=guard.file_hash(guard.path('analysis')))
     if replay_root is not None:
