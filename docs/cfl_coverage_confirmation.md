@@ -83,8 +83,8 @@ The unguarded comparator prevents a positive coverage claim based solely on
 worsening the guarded same-speed comparator. This is a separate, predeclared
 secondary claim, not a change to the primary prediction metric.
 
-**Incremental safeguard endpoint:** report CoverageGuard minus unguarded
-LearnedGroups on the same complementary primary cases, its fleet bootstrap
+**Incremental safeguard endpoint:** report the reduction from unguarded
+LearnedGroups to CoverageGuard on the same complementary primary cases, its fleet bootstrap
 interval and every affected vehicle/case. Mark incremental improvement as
 confirmed only when its positive lower bound and operational numerical checks
 support it. A primary sharing result does not by itself establish an extra
