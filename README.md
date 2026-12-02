@@ -1,57 +1,55 @@
 # Federated LPV Identification and Control
 
-The current contribution is **full-envelope LPV identification from incomplete
-local operating coverage**. Clients observe restricted speed regions; compatible
-federated sharing supplies information needed to identify reusable models across
-the envelope. Speed scheduling represents operating variation, while learned
-groups represent persistent vehicle differences.
+The shared research question is **identification across a speed range from
+restricted local measurements, using information from compatible vehicles**.
+The [2 December evidence consolidation](docs/fl_lpv_consolidation_2026_12_02.md)
+distinguishes the two implemented pipelines and their supported claims.
 
-The active formulation assumes available lateral states `x = [beta, yaw rate]`
-for identification and feedback. It reuses the frozen seven-function speed basis
-and the 10A-10E identification evidence. LQI tracking from 10F is supporting
-validation. The KF and higher-order experiment chain is paused.
+## Current manuscript: local OE estimates and group-specific LPV maps
 
-In the primary label-free 10E setting, mean paired fleet full-envelope matrix
-error improves by **93.41% over restricted Local** and **23.74% over Global**
-(95% fleet-bootstrap interval: 15.39-31.04% for the latter). Centralized and
-federated grouped fitting agree numerically. LQI confirmation improves tracking
-over Global by 4.26%/1.21%, with only about 0.0018 degrees/s absolute changes.
+[The manuscript](paper/main.tex) identifies fixed-speed models from noisy
+measurements of `x = [beta, yaw rate]` and known applied steering. It combines
+their additive statistics into group-specific coefficient maps in the frozen
+seven-function speed basis. The primary benchmark already has three related
+vehicle families: nominal, heavy and handling, with within-family variation.
+The target speed interval is 10-30 m/s along the benchmark cornering condition.
 
-This is a controlled available-state proof of concept: training uses independent
-perturbations about simulator-computed equilibria, exact current regressors and
-noisy next-state targets. Full envelope means 10-30 m/s along the audited
-cornering curve. Ordinary state-record-only identification and frozen transfer
-to wholly held-out vehicles are not yet validated.
+Across ten OE evaluation fleets, mean matrix error at locally unobserved speeds
+is **2.05% for Federated, 3.94% for Smooth Local and 4.48% for Global**. Both
+primary paired intervals are positive. Centralized and federated fixed-partition
+solutions agree numerically. These OE results supersede the earlier 10E numbers
+as the active manuscript's headline evidence.
 
-Read the [scope and evidence consolidation](docs/identification_consolidation.md),
-the [manuscript review revision and focused run commands](docs/manuscript_review_revision.md),
-the [active identification manuscript](paper/main.tex), and
-[paper build instructions](paper/README.md). The prior cold-start manuscript is
-preserved in [paper/archive/9m_cold_start](paper/archive/9m_cold_start).
+Supporting scheduled-LQI tests on the same fitted fleets use noise-free state
+feedback. Mean paired tracking gains over a fixed nominal controller are
+24.25%/25.33% in the moderate/hard profiles. Gains over Global are smaller:
+8.36%/1.29%, or 0.00374/0.00203 deg/s. Control benefit varies by vehicle and
+maneuver. Identification and prediction gains establish no general tracking
+or scheduled-stability guarantee.
 
-## Prepared heterogeneous-family prior diagnostic
+## Separate physical-prior follow-up: Compact, Sport and SUV
 
-The [CFL-FF heterogeneity protocol](docs/cfl_heterogeneity_experiment.html) tests
-whether Compact, Sport and SUV dynamics benefit from separate learned priors.
-It compares Local OE, a fixed nominal prior, one shared learned prior, oracle
-family priors and size-matched mixed groups on the same restricted-speed yaw
-records. Three fleets contain 18 vehicles each, balanced across the three
-families and training speeds of 13, 21 and 29 m/s. The primary endpoint is yaw
-prediction at each vehicle's two unobserved anchor speeds. This diagnostic
-precedes learned clustering; its production results are not yet available.
+The newer study fits personalized four-state physical models from short yaw
+records and shares log-parameter regularization centers. It uses a different
+estimator, observation interface and metric from the manuscript's LPV maps.
+Its CFL-FF population is adapted to tanh tires with force relaxation; the
+original Pacejka plant is not imported.
 
-From the repository root, with the environment below activated:
+On ten fresh complementary-speed fleets, learned groups with the fixed
+speed-support guard reduce mean unseen-anchor yaw prediction RMSE by **13.9%
+versus SharedPrior**, with 9/10 fleet wins and a positive paired bootstrap
+interval. The guard's incremental benefit over unguarded groups is unconfirmed;
+Compact and worst-vehicle limitations remain. The paired same-speed endpoint
+is unavailable after convergence failures in fleets 2506 and 2509. This is a
+recovered primary result, not a completed full confirmation.
 
-```text
-python code/experiments/paper_cfl_heterogeneity.py preflight
-python code/experiments/paper_cfl_heterogeneity.py smoke
-python code/experiments/paper_cfl_heterogeneity.py run --workers 5
-```
-
-The run command resumes saved work and generates the analysis report when
-complete. The protocol includes analysis, trajectory restoration and result
-commit commands. The CFL-FF physical parameters are mapped to the existing
-tanh tire/relaxation model; the full Pacejka plant is not imported.
+See the [result review](docs/cfl_coverage_primary_result_review.md) and
+[evaluation-only recovery protocol](docs/cfl_coverage_primary_recovery.md).
+The two pipelines' metrics and cohorts are reported separately. Earlier
+experiment logs and the [October consolidation](docs/identification_consolidation.md)
+remain historical records. [Paper build instructions](paper/README.md) describe
+the existing draft; the prior cold-start draft is preserved in
+[paper/archive/9m_cold_start](paper/archive/9m_cold_start).
 
 ## Conda setup (Windows, Linux, or macOS)
 
