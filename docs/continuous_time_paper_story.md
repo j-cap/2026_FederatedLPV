@@ -4,6 +4,9 @@ Working scope, 2 December 2026. This is the active direction confirmed by the
 user. The existing `paper/main.tex` still describes the earlier OE-to-LPV
 coefficient-map approach and has not yet been rewritten.
 
+The self-contained [colleague discussion](../report/continuous_time_identification_discussion.html)
+includes equations, comparisons, figures, assumptions and open questions.
+
 ## Problem and story
 
 Each vehicle provides only a short steering/yaw record at one speed. A compact

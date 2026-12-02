@@ -3,6 +3,7 @@
 The active paper direction is **personalized identification of continuous-time
 physical vehicle models from short, locally narrow speed data, using learned
 sharing between compatible vehicles**. See the
+[self-contained colleague discussion](report/continuous_time_identification_discussion.html),
 [short paper story](docs/continuous_time_paper_story.md) and
 [full evidence consolidation](docs/fl_lpv_consolidation_2026_12_02.md).
 
