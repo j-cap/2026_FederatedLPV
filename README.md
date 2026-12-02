@@ -7,6 +7,13 @@ sharing between compatible vehicles**. See the
 [short paper story](docs/continuous_time_paper_story.md) and
 [full evidence consolidation](docs/fl_lpv_consolidation_2026_12_02.md).
 
+The next prepared development experiment is the
+[efficient K=1–6 cluster-count study](docs/cfl_k_selection.md): 36 new group
+fits, reuse of local/K=1/K=3 fits, a training-only elbow candidate, compiled
+simulation, and resumable parallel execution. K=1 is SharedPrior, an
+unclustered personalized FL baseline. No new cluster-count results are claimed
+until the local run is completed and reviewed.
+
 ## Active direction: continuous-time physical models, Compact, Sport and SUV
 
 The latest study follows Markus's four-parameter continuous-time model and its
