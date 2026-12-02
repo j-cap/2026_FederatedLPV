@@ -80,7 +80,7 @@ def main():
             decision=recent['decision'],guard_changed_vehicles=review['guard_changed_vehicles'],
             guard_vehicles_improved=review['guard_vehicles_improved'],guard_vehicles_worsened=review['guard_vehicles_worsened'],
             family_and_tail_limitations_preserved=True,source_review='docs/cfl_coverage_primary_result_review.md'),
-        paper_disposition='Retain OE-to-LPV as the current manuscript method; treat physical-prior evidence separately unless an explicit method/story redesign is chosen.')
+        paper_disposition='Focus the paper on continuous-time physical identification with learned group-specific priors and the latest Compact/Sport/SUV evidence. The existing OE-to-LPV LaTeX needs a substantive method and story rewrite; keep its matrix-error and LQI evidence separate.')
     assert all(hashlib.sha256((ROOT/n).read_bytes().replace(b'\r\n',b'\n')).hexdigest()==sha for n,sha in before.items())
     OUT.write_text(json.dumps(value,indent=2,allow_nan=False)+'\n',encoding='utf-8',newline='\n')
     print(json.dumps(dict(output=str(OUT),source_files_verified=len(before),new_optimizer_calls=0,new_simulations=0,

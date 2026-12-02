@@ -1,39 +1,25 @@
 # Federated LPV Identification and Control
 
-The shared research question is **identification across a speed range from
-restricted local measurements, using information from compatible vehicles**.
-The [2 December evidence consolidation](docs/fl_lpv_consolidation_2026_12_02.md)
-distinguishes the two implemented pipelines and their supported claims.
+The active paper direction is **personalized identification of continuous-time
+physical vehicle models from short, locally narrow speed data, using learned
+sharing between compatible vehicles**. See the
+[short paper story](docs/continuous_time_paper_story.md) and
+[full evidence consolidation](docs/fl_lpv_consolidation_2026_12_02.md).
 
-## Current manuscript: local OE estimates and group-specific LPV maps
+## Active direction: continuous-time physical models, Compact, Sport and SUV
 
-[The manuscript](paper/main.tex) identifies fixed-speed models from noisy
-measurements of `x = [beta, yaw rate]` and known applied steering. It combines
-their additive statistics into group-specific coefficient maps in the frozen
-seven-function speed basis. The primary benchmark already has three related
-vehicle families: nominal, heavy and handling, with within-family variation.
-The target speed interval is 10-30 m/s along the benchmark cornering condition.
+The latest study follows Markus's four-parameter continuous-time model and its
+extension with two axle-force relaxation lengths. Each vehicle fits six positive
+physical ratios/parameters from one 12-second yaw record at 13, 21 or 29 m/s.
+Applied steering, speed and geometry are known; sideslip and axle forces are
+latent. The experimental records start from a known settled zero state.
 
-Across ten OE evaluation fleets, mean matrix error at locally unobserved speeds
-is **2.05% for Federated, 3.94% for Smooth Local and 4.48% for Global**. Both
-primary paired intervals are positive. Centralized and federated fixed-partition
-solutions agree numerically. These OE results supersede the earlier 10E numbers
-as the active manuscript's headline evidence.
-
-Supporting scheduled-LQI tests on the same fitted fleets use noise-free state
-feedback. Mean paired tracking gains over a fixed nominal controller are
-24.25%/25.33% in the moderate/hard profiles. Gains over Global are smaller:
-8.36%/1.29%, or 0.00374/0.00203 deg/s. Control benefit varies by vehicle and
-maneuver. Identification and prediction gains establish no general tracking
-or scheduled-stability guarantee.
-
-## Separate physical-prior follow-up: Compact, Sport and SUV
-
-The newer study fits personalized four-state physical models from short yaw
-records and shares log-parameter regularization centers. It uses a different
-estimator, observation interface and metric from the manuscript's LPV maps.
-Its CFL-FF population is adapted to tanh tires with force relaxation; the
-original Pacejka plant is not imported.
+Each vehicle retains its own model. Federated updates learn group-specific
+log-parameter regularization centers; family labels and test errors do not enter
+fitting or restart selection. A fixed speed-support rule falls back to the
+single shared-prior model outside the assigned group's training-speed interval.
+The CFL-FF population is adapted to a matched tanh/relaxation plant, rather than
+importing its original Pacejka plant.
 
 On ten fresh complementary-speed fleets, learned groups with the fixed
 speed-support guard reduce mean unseen-anchor yaw prediction RMSE by **13.9%
@@ -45,8 +31,20 @@ recovered primary result, not a completed full confirmation.
 
 See the [result review](docs/cfl_coverage_primary_result_review.md) and
 [evaluation-only recovery protocol](docs/cfl_coverage_primary_recovery.md).
-The two pipelines' metrics and cohorts are reported separately. Earlier
-experiment logs and the [October consolidation](docs/identification_consolidation.md)
+The headline is a fleet-average prediction benefit beyond strong nominal and
+shared-prior baselines. These results do not establish closed-loop benefit for
+the continuous-time learned-prior method.
+
+## Existing LaTeX: earlier OE-to-LPV coefficient-map method
+
+[The existing manuscript](paper/main.tex) still describes local full-state OE
+and group-specific maps in a seven-function speed basis. Its matrix-error and
+scheduled-LQI results belong to that earlier estimator. It needs a substantive
+method and story revision before it represents the active continuous-time
+physical-model direction. No LaTeX revision has yet been made for this change
+of focus. The two estimators' metrics and cohorts remain separate.
+
+Earlier experiment logs and the [October consolidation](docs/identification_consolidation.md)
 remain historical records. [Paper build instructions](paper/README.md) describe
 the existing draft; the prior cold-start draft is preserved in
 [paper/archive/9m_cold_start](paper/archive/9m_cold_start).

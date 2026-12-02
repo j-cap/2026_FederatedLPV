@@ -4,6 +4,14 @@ Evidence snapshot: 2 December 2026. This is a synthesis of committed evidence,
 not a new experiment or a change to any frozen result. Its structured source
 manifest is `results/tables/fl_lpv_consolidation_2026_12_02.json`.
 
+**Paper focus clarified on 2 December:** the user confirmed that the paper
+must center on Markus's continuous-time physical-model direction and the
+latest Compact/Sport/SUV results. The earlier recommendation to retain the
+OE-to-LPV coefficient-map method as the primary story was misplaced. The
+method distinction and numerical evidence below remain valid; the paper
+disposition is corrected accordingly. The short active story is in
+`docs/continuous_time_paper_story.md`.
+
 ## The common problem and the main finding
 
 A vehicle needs a useful lateral-dynamics model across its operating speeds,
@@ -202,32 +210,37 @@ is not a causal estimate of the effect of increasing heterogeneity.
 
 ## Paper disposition and next step
 
-For a single coherent FL+LPV paper, retain the current **OE-to-LPV coefficient
-map method as the primary manuscript**, with identification as the main result
-and scheduled LQI as supporting validation. Its central claim is:
+The primary direction is **personalized continuous-time physical identification
+with learned group-specific regularization**, centered on the latest
+Compact/Sport/SUV study. Markus's four-parameter model initiated this direction;
+the latest implementation extends it with two force-relaxation lengths. Its
+central supported claim is:
 
-> Compatible fleet observations can improve LPV identification across the
-> fleet-covered speed range when each vehicle supplies only restricted local
-> speed data, while measured trajectories remain local.
+> With locally narrow speed data from heterogeneous vehicles, learned-group
+> sharing with a fixed speed-support rule improves fleet-average yaw-rate
+> prediction at locally unseen speeds within fleet coverage compared with a
+> shared prior, a fixed nominal prior and local-only identification.
 
-The Compact/Sport/SUV physical-prior work is a separate, useful identification
-study. It can motivate an extension or a separately scoped contribution. It
-should not be presented as another test of the unchanged manuscript algorithm.
-If the physical-prior approach becomes the main paper instead, its problem,
-method and claims must be written around personalized physical identification
-and learned regularization, with the matched peer controls and failures visible.
+Physical structure already supplies speed dependence. The main question is the
+additional benefit of learning compatible regularization centers beyond strong
+local physical identification and fixed-prior baselines. Structural rank loss
+in the old flexible coefficient basis is not the central explanation here.
 
-Freeze the evidence at this point and choose the primary estimator before a
-manuscript integration pass. No further fitting is required to state the
-supported identification findings. Additional experiments should follow a
-specific retained claim: complete paired coverage evidence if that causal
-comparison is essential, or a new closed-loop evaluation if a control claim
-for the physical-prior method is essential. Extending an optimizer merely to
-convert a failed protocol into a passing narrative is not the next step.
+The existing LaTeX source still describes the earlier OE-to-LPV method. Moving
+to the active direction therefore requires a substantive problem, method and
+results rewrite. Old matrix-error and LQI numbers cannot be presented as
+validation of the newer learned-prior estimator. The strong physical baseline,
+development peer-speed comparison, fresh primary result, mixed guard effect,
+Compact failure and incomplete paired endpoint belong in the new story.
+
+No further fitting is required to state the supported prediction findings.
+Additional experiments should follow a specific retained claim: complete paired
+coverage evidence if that comparison is essential, or a new closed-loop
+evaluation if a control claim for the physical-prior method is essential.
 
 The older October consolidation and earlier discussion HTML remain historical
 snapshots. The README now points to this synthesis and distinguishes current
-manuscript evidence from the separate follow-up. Manuscript source and frozen
+paper direction from the earlier manuscript. Manuscript source and frozen
 experimental results are unchanged.
 
 ## Source map and reproduction
