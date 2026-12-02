@@ -7,12 +7,15 @@ sharing between compatible vehicles**. See the
 [short paper story](docs/continuous_time_paper_story.md) and
 [full evidence consolidation](docs/fl_lpv_consolidation_2026_12_02.md).
 
-The next prepared development experiment is the
-[efficient K=1–6 cluster-count study](docs/cfl_k_selection.md): 36 new group
-fits, reuse of local/K=1/K=3 fits, a training-only elbow candidate, compiled
-simulation, and resumable parallel execution. K=1 is SharedPrior, an
-unclustered personalized FL baseline. No new cluster-count results are claimed
-until the local run is completed and reviewed.
+The [K=1–6 development study](docs/cfl_k_selection_result_review.md) is complete:
+the frozen training-only elbow chooses K=3 in all three reused fleets and
+retains the fixed-K=3 prediction result (31.8% below SharedPrior). K=1 is
+SharedPrior, an unclustered personalized FL baseline. Larger K values lower
+training loss but do not improve the overall prediction mean. Restart choices
+are stable, while the elbow depends on the search range; this is development
+evidence rather than fresh confirmation of automatic cluster-count selection.
+See the [efficient execution protocol](docs/cfl_k_selection.md) and its journal
+archiving correction.
 
 ## Active direction: continuous-time physical models, Compact, Sport and SUV
 

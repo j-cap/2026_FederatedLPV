@@ -202,6 +202,24 @@ leave model checkpoints, scalar metrics, selection locks and manifests unchanged
 Old baseline predictions are referenced through their committed scalar outputs;
 their original restoration commands remain in the preceding experiment protocol.
 
+## Archiving journals from the first run
+
+The original repository ignore rules excluded `.jsonl` files even when using
+the checkpoint wildcard above. The tracking exception now includes this study's
+journals and incomplete-tail receipts. If the first execution archive was pushed
+before that fix, add its existing 36 journals on the original run machine:
+
+```bat
+git add -f results/tables/paper_cfl_k_selection_*.jsonl
+git commit -m "Archive K-selection client-update journals"
+git push origin main
+```
+
+No refitting or simulation is needed. The execution manifest already pins their
+expected hashes. A full execution audit and resumption from a clean checkout
+require those files; final model and forecast summaries alone do not replace
+the journal archive.
+
 ## Preparation verification
 
 ```bat
