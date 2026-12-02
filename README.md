@@ -7,6 +7,11 @@ sharing between compatible vehicles**. See the
 [short paper story](docs/continuous_time_paper_story.md) and
 [full evidence consolidation](docs/fl_lpv_consolidation_2026_12_02.md).
 
+The [revised manuscript outline and claim–evidence map](docs/continuous_time_manuscript_plan.md)
+define the next draft. They distinguish fixed-count primary evidence from
+adaptive-K development and reserve a separate confirmation target for the
+complete adaptive method.
+
 The [K=1–6 development study](docs/cfl_k_selection_result_review.md) is complete:
 the frozen training-only elbow chooses K=3 in all three reused fleets and
 retains the fixed-K=3 prediction result (31.8% below SharedPrior). K=1 is

@@ -1,4 +1,15 @@
-# Active manuscript: federated LPV identification for heterogeneous vehicles with limited local speed coverage
+# Manuscript sources and transition plan
+
+The next draft follows the [continuous-time manuscript plan and claim–evidence
+map](../docs/continuous_time_manuscript_plan.md). The existing `main.tex` still
+describes the earlier OE-to-LPV coefficient-map estimator. Its method, abstract
+and results require a substantive rewrite for the continuous-time physical
+identification direction. That rewrite has not been made by the planning pass.
+
+The build instructions below reproduce the existing draft and its historical
+evidence. They do not build a revised continuous-time manuscript.
+
+## Existing OE-to-LPV draft
 
 The current draft marks only the focused November review corrections in red
 using `\focusrev` and the `focusedrevision` color. Earlier revision wrappers

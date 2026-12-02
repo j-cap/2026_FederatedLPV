@@ -1,0 +1,491 @@
+{
+  "kind": "manuscript_outline_claim_evidence_map",
+  "version": 1,
+  "date": "2026-12-02",
+  "source_snapshot_commit": "e7ee89f47a69b80edf54fc00e806072697914bde",
+  "source_hash_normalization": "SHA-256 of file bytes with CRLF normalized to LF",
+  "working_title": "Personalized Federated Identification of Continuous-Time Vehicle Dynamics",
+  "planned_final_method": "Personalized physical OE with learned group priors, training-only K=1..6 selection, and speed-support routing",
+  "proposed_plan_is_frozen_experiment": false,
+  "latex_rewritten": false,
+  "primary_claim_ready_for_adaptive_method": false,
+  "novelty_positioning_complete": false,
+  "source_sha256": {
+    "paper/main.tex": "30a79b9570464a0e951ae67ac03a174d5d152e90558549d577363918d33508c9",
+    "code/src/federated_lpv/tire_relaxation.py": "6e0222feb164a97261f7676bda954e814e8461110c73fe8f84628013ee743198",
+    "code/src/federated_lpv/federated_relaxation.py": "f5929cee6d2772b42749336d691d1c0f3c1c38137c1ddeab83f333ded46d787e",
+    "code/src/federated_lpv/cluster_count.py": "64c319bc6a7ae38bb370ba18439b43eac6f168447cb1bdbe68ddeb4fddac1d0f",
+    "code/src/federated_lpv/coverage_guard.py": "c9a06abef103adddd1cd6e91fe8f1ced16601772d56eb8e2ce0fa2ed00066b15",
+    "code/config/paper_cfl_coverage_confirmation.json": "b3948d6817c6c8987f0761b73a50fd0b946148f24a540a76de04812ddf46ceb6",
+    "code/config/paper_cfl_k_selection.json": "de7fb45357fa76f86ed2b91ce236f77c08892d4d80bfafada4a4114f9c920dbb",
+    "docs/cfl_coverage_primary_result_review.md": "5fcc9e23852dc045619236800d7289766823fd54620088660dcedbfc798cc764",
+    "docs/cfl_k_selection_result_review.md": "b7a7323a0f71df23a8cc5ca5c1cbfcb9db913984b5c8c352051f21b7e88678d7",
+    "results/tables/paper_cfl_coverage_primary_recovery_analysis.json": "35fcaefedfc125bb0e10103958f4845a0b9adc897c5a366c4f2af8d695538265",
+    "results/tables/paper_cfl_coverage_primary_recovery_result_review.json": "0e135628fd165d698a2d283566da44da72c6fa84c0f42ae5c39f5358c36c703a",
+    "results/tables/paper_cfl_k_selection_analysis.json": "1d3ec8ad17b0fe29b8ce551c147c8c1e57c67771d8e70134982f1bdbd26bbab2",
+    "results/tables/paper_cfl_k_selection_review.json": "268ccacd05046e2765ba5c6d6d0597b97845be681f85eff682939d79cb6096d8",
+    "results/tables/paper_cfl_k_selection_review_fleets.csv": "99f4a039a38ff202bee373257e422a356ec89a97e29db18b90bf0d89dc3ed163",
+    "results/tables/paper_federated_relaxation_peers_finish_analysis.json": "b5555c7fb6b7b1607254a70f16c1c4419fda13d824ddb68b334aa53152e2be2c",
+    "results/tables/paper_federated_relaxation_peers_finish_summary.csv": "c9c0ef6eaeebf6d6da3f7064c4e91389987e4d68397bf54146f4aa438c7dff3b",
+    "results/tables/paper_cfl_learned_groups_confirmation_analysis.json": "0648323fe95d52f37dbe840caf91346c1ed0619261461a03f8fe454e9865efcd"
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "status": "implemented_method",
+      "statement": "Trajectory-local learning of personalized physical models and regularization centers.",
+      "evidence": [
+        "E0"
+      ],
+      "boundary": "No formal privacy guarantee."
+    },
+    {
+      "id": "C2",
+      "status": "supported_fixed_k3_primary",
+      "statement": "The fixed-K=3 guarded method improves fleet-average primary forecasts against nominal and shared priors.",
+      "evidence": [
+        "E2"
+      ],
+      "boundary": "State configuration, cohort, matched simulator and endpoint; full paired coverage remains unavailable."
+    },
+    {
+      "id": "C3",
+      "status": "pending_fresh_confirmation",
+      "statement": "The complete adaptive-K method retains this benefit on fresh fleets.",
+      "evidence": [
+        "E3",
+        "E4"
+      ],
+      "boundary": "Development support only; do not use fixed-K=3 confirmation as adaptive-K confirmation."
+    },
+    {
+      "id": "C4",
+      "status": "supported_development_only",
+      "statement": "The observed guarded development benefit is not confined to supplying K=3.",
+      "evidence": [
+        "E3"
+      ],
+      "boundary": "No optimal-K, true-family-count or population-composition generalization claim."
+    },
+    {
+      "id": "C5",
+      "status": "increment_not_established",
+      "statement": "The guard independently improves forecasting.",
+      "evidence": [
+        "E2",
+        "E3"
+      ],
+      "boundary": "Direct fixed-K interval crosses zero; adaptive development uses no primary fallback."
+    },
+    {
+      "id": "C6",
+      "status": "mechanism_not_established",
+      "statement": "Complementary coverage is the principal cause of the gain.",
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "boundary": "Speed intervention also changes sensitivity/SNR; fresh paired endpoint unavailable."
+    },
+    {
+      "id": "C7",
+      "status": "universal_claim_contradicted",
+      "statement": "Every vehicle and family benefits.",
+      "evidence": [
+        "E2",
+        "E3"
+      ],
+      "boundary": "Fleet-average benefit coexists with family and individual losses."
+    },
+    {
+      "id": "C8",
+      "status": "not_established",
+      "statement": "Forecasts beyond fleet coverage improve.",
+      "evidence": [
+        "E2"
+      ],
+      "boundary": "Restrict principal claim to locally unseen speeds within fleet coverage."
+    },
+    {
+      "id": "C9",
+      "status": "outside_current_scope",
+      "statement": "The current physical-prior pipeline improves closed-loop control.",
+      "evidence": [
+        "E0"
+      ],
+      "boundary": "Old coefficient-map LQI evidence is not evidence for this estimator."
+    },
+    {
+      "id": "C10",
+      "status": "novelty_positioning_incomplete",
+      "statement": "A new general clustered/personalized FL algorithm or SOTA superiority is established.",
+      "evidence": [
+        "L1",
+        "L2"
+      ],
+      "boundary": "Frame the formulation and vehicle-identification evidence; complete targeted prior-art comparison."
+    },
+    {
+      "id": "C11",
+      "status": "not_established",
+      "statement": "All physical quantities or all six fitted parameters are reliably recovered.",
+      "evidence": [
+        "E0",
+        "E2"
+      ],
+      "boundary": "Parameters include ratios; friction is weakly excited and unregularized; true relaxation lengths are common."
+    }
+  ],
+  "evidence": {
+    "E0": {
+      "kind": "implementation",
+      "state_dimension": 4,
+      "parameters": [
+        "Cf/m",
+        "Cr/m",
+        "m/Iz",
+        "mu",
+        "sigma_f",
+        "sigma_r"
+      ],
+      "measurement": "yaw rate",
+      "known": [
+        "applied steering",
+        "speed",
+        "geometry",
+        "zero settled initial state"
+      ],
+      "weights": [
+        10,
+        10,
+        10,
+        0,
+        4,
+        4
+      ],
+      "formal_privacy_guarantee": false,
+      "closed_loop_benefit_established": false
+    },
+    "E1": {
+      "kind": "related_family_development",
+      "seeds": [
+        1301,
+        1302,
+        1303
+      ],
+      "fleets": 3,
+      "vehicles": 27,
+      "independent_confirmation": false,
+      "means_deg_s": {
+        "Complementary": 0.003949130768194155,
+        "LocalOE": 0.007817138242726911,
+        "NominalPrior": 0.004246145300678889,
+        "SameSpeedAfter": 0.004117952180514199,
+        "SameSpeedBefore": 0.0041265779812578555
+      },
+      "complementary_gain_over_same_speed_percent": 4.099644797209945,
+      "all_same_speed_converged": true
+    },
+    "E2": {
+      "kind": "fresh_fixed_count_primary_recovery",
+      "seeds": [
+        2501,
+        2502,
+        2503,
+        2504,
+        2505,
+        2506,
+        2507,
+        2508,
+        2509,
+        2510
+      ],
+      "fleets": 10,
+      "vehicles": 180,
+      "primary_cases_per_method": 720,
+      "k": 3,
+      "means_deg_s": {
+        "LocalOE": 0.013222324008695621,
+        "NominalPrior": 0.008982475300966773,
+        "SharedPrior": 0.00890757747752231,
+        "MixedGroups": 0.009244159536808681,
+        "LearnedGroups": 0.007947639195725147,
+        "CoverageGuard": 0.0076720550265141334,
+        "OracleFamily": 0.006909444301578765
+      },
+      "decision": {
+        "primary_endpoint_supported": true,
+        "primary_numerical_and_operating_checks_passed": true,
+        "comparisons": {
+          "SharedPrior": {
+            "gain_percent": 13.870465388888697,
+            "absolute_reduction_deg_s": 0.0012355224510081763,
+            "fleets_improved": 9,
+            "fleet_bootstrap_ci_deg_s": [
+              0.00022288697484184892,
+              0.0022229284243581774
+            ]
+          },
+          "NominalPrior": {
+            "gain_percent": 14.5886320924434,
+            "absolute_reduction_deg_s": 0.001310420274452639,
+            "fleets_improved": 9,
+            "fleet_bootstrap_ci_deg_s": [
+              0.0003793114101202556,
+              0.002256930464542723
+            ]
+          },
+          "LocalOE": {
+            "gain_percent": 41.97650109414482,
+            "absolute_reduction_deg_s": 0.0055502689821814895,
+            "fleets_improved": 10,
+            "fleet_bootstrap_ci_deg_s": [
+              0.003997046296070374,
+              0.007239231738426269
+            ]
+          },
+          "MixedGroups": {
+            "gain_percent": 17.006462340191053,
+            "absolute_reduction_deg_s": 0.0015721045102945503,
+            "fleets_improved": 9,
+            "fleet_bootstrap_ci_deg_s": [
+              0.0005638199246930445,
+              0.0025854207320798847
+            ]
+          },
+          "LearnedGroups": {
+            "gain_percent": 3.467497233131134,
+            "absolute_reduction_deg_s": 0.0002755841692110159,
+            "fleets_improved": 2,
+            "fleet_bootstrap_ci_deg_s": [
+              -6.812244996527334e-05,
+              0.0008203574913010261
+            ]
+          }
+        },
+        "paired_endpoint": "unavailable",
+        "full_confirmation_complete": false,
+        "incremental_guard_improvement_supported": false,
+        "interpretation": "Original primary metric, fleets, models, routing and thresholds; execution amended after training failure and before test evaluation. Paired coverage is unavailable."
+      },
+      "unguarded_vs_shared": {
+        "gain_percent": 10.776648131543109,
+        "absolute_reduction_deg_s": 0.0009599382817971604,
+        "fleets_improved": 8,
+        "fleet_bootstrap_ci_deg_s": [
+          -0.0005487476622752733,
+          0.0022083809337816824
+        ]
+      },
+      "worst_same_vehicle_error_ratio": 5.989661249971056,
+      "scope": "fixed configuration; original full paired confirmation incomplete"
+    },
+    "E3": {
+      "kind": "adaptive_k_development",
+      "seeds": [
+        2301,
+        2302,
+        2303
+      ],
+      "fleets": 3,
+      "vehicles": 54,
+      "primary_cases_per_method": 216,
+      "independent_confirmation": false,
+      "automatic_equals_fixed_k3": true,
+      "means_deg_s": {
+        "AutoKGuard": 0.005306518891659021,
+        "AutoKRaw": 0.005306518891659021,
+        "K1Guard": 0.007777355116965171,
+        "K1Raw": 0.007777355116965171,
+        "K2Guard": 0.006240657479759249,
+        "K2Raw": 0.006240657479759249,
+        "K3Guard": 0.005306518891659021,
+        "K3Raw": 0.005306518891659021,
+        "K4Guard": 0.005377793903371074,
+        "K4Raw": 0.006238987779559735,
+        "K5Guard": 0.005854158750333452,
+        "K5Raw": 0.006981637642052406,
+        "K6Guard": 0.00625880433554588,
+        "K6Raw": 0.008079666024507012,
+        "LocalOE": 0.008931021322399412,
+        "MixedGroups": 0.007988374451149914,
+        "NominalPrior": 0.0077421642988283355,
+        "OracleFamily": 0.004849574588944968,
+        "SharedPrior": 0.007777355116965171
+      },
+      "comparisons": [
+        {
+          "baseline": "SharedPrior",
+          "gain_percent": 31.769620753414994,
+          "fleet_wins": 3,
+          "absolute_reduction_deg_s": 0.0024708362253061506
+        },
+        {
+          "baseline": "NominalPrior",
+          "gain_percent": 31.459490049028215,
+          "fleet_wins": 3,
+          "absolute_reduction_deg_s": 0.0024356454071693154
+        },
+        {
+          "baseline": "K3Guard",
+          "gain_percent": 0.0,
+          "fleet_wins": 0,
+          "absolute_reduction_deg_s": 0.0
+        },
+        {
+          "baseline": "K3Raw",
+          "gain_percent": 0.0,
+          "fleet_wins": 0,
+          "absolute_reduction_deg_s": 0.0
+        }
+      ],
+      "selection": [
+        {
+          "seed": 2301,
+          "selected_k": 3,
+          "active_groups": 3,
+          "chord_gap_k2": 0.4208209611711644,
+          "chord_gap_k3": 0.4883854175845671,
+          "chord_margin_k3_minus_k2": 0.0675644564134027,
+          "training_gain_3_to_6_percent": 0.17660457595102264,
+          "restart_choices_agree": true,
+          "retrospective_best_predictive_k": 2,
+          "selected_error_above_retrospective_best_percent": 10.608958521055678
+        },
+        {
+          "seed": 2302,
+          "selected_k": 3,
+          "active_groups": 3,
+          "chord_gap_k2": 0.4997680809374488,
+          "chord_gap_k3": 0.5649789172446574,
+          "chord_margin_k3_minus_k2": 0.06521083630720864,
+          "training_gain_3_to_6_percent": 0.06303551677110386,
+          "restart_choices_agree": true,
+          "retrospective_best_predictive_k": 3,
+          "selected_error_above_retrospective_best_percent": 0.0
+        },
+        {
+          "seed": 2303,
+          "selected_k": 3,
+          "active_groups": 3,
+          "chord_gap_k2": 0.5143838462860506,
+          "chord_gap_k3": 0.5164723018603536,
+          "chord_margin_k3_minus_k2": 0.0020884555743030386,
+          "training_gain_3_to_6_percent": 0.14397709752805854,
+          "restart_choices_agree": true,
+          "retrospective_best_predictive_k": 4,
+          "selected_error_above_retrospective_best_percent": 12.407919764923836
+        }
+      ],
+      "candidate_k": {
+        "1": {
+          "mean_guarded_yaw_rmse_deg_s": 0.007777355116965171,
+          "gain_vs_shared_percent": 0.0,
+          "fleet_wins": 0
+        },
+        "2": {
+          "mean_guarded_yaw_rmse_deg_s": 0.006240657479759249,
+          "gain_vs_shared_percent": 19.758614774498838,
+          "fleet_wins": 3
+        },
+        "3": {
+          "mean_guarded_yaw_rmse_deg_s": 0.005306518891659021,
+          "gain_vs_shared_percent": 31.769620753414994,
+          "fleet_wins": 3
+        },
+        "4": {
+          "mean_guarded_yaw_rmse_deg_s": 0.005377793903371074,
+          "gain_vs_shared_percent": 30.853177944257716,
+          "fleet_wins": 3
+        },
+        "5": {
+          "mean_guarded_yaw_rmse_deg_s": 0.005854158750333452,
+          "gain_vs_shared_percent": 24.728154208061614,
+          "fleet_wins": 3
+        },
+        "6": {
+          "mean_guarded_yaw_rmse_deg_s": 0.00625880433554588,
+          "gain_vs_shared_percent": 19.525285377631697,
+          "fleet_wins": 3
+        }
+      },
+      "selector": {
+        "minimum_relative_gain": 0.005,
+        "minimum_chord_gap": 0.1
+      },
+      "guard_primary_changes": 0,
+      "full_execution_archive_complete": false,
+      "missing_journals": 36,
+      "search_bound_sensitivity_is_posthoc": true
+    },
+    "E4": {
+      "kind": "planned_fresh_adaptive_confirmation",
+      "status": "not_designed_frozen_or_run",
+      "primary_results": null,
+      "proposed_fleets": 10,
+      "proposed_vehicles_per_fleet": 18,
+      "proposed_controls": [
+        "NominalPrior",
+        "SharedPrior"
+      ],
+      "proposed_success_gates": {
+        "mean_gain_percent_at_least": 5,
+        "fleet_wins_at_least": 8,
+        "positive_95_percent_paired_fleet_interval": true,
+        "operational_numerical_and_operating_checks": true
+      }
+    },
+    "EH": {
+      "kind": "earlier_negative_confirmation",
+      "seeds": [
+        2401,
+        2402,
+        2403,
+        2404,
+        2405,
+        2406,
+        2407,
+        2408,
+        2409,
+        2410
+      ],
+      "compatible_sharing_passed": false,
+      "gain_vs_shared_percent": 9.906310974936671,
+      "guard_replay_was_posthoc": true
+    }
+  },
+  "literature": {
+    "L1": {
+      "title": "Personalized Federated Learning with Moreau Envelopes",
+      "authors": [
+        "Canh T. Dinh",
+        "Nguyen H. Tran",
+        "Tuan Dung Nguyen"
+      ],
+      "year": 2020,
+      "url": "https://papers.neurips.cc/paper_files/paper/2020/file/f4f1f13c8289ac1b1ee0ff176b56fc60-Paper.pdf",
+      "relevance": "Regularized personalized objectives around a shared reference; no inherited guarantee claimed."
+    },
+    "L2": {
+      "title": "An Efficient Framework for Clustered Federated Learning",
+      "authors": [
+        "Avishek Ghosh",
+        "Jichan Chung",
+        "Dong Yin",
+        "Kannan Ramchandran"
+      ],
+      "year": 2020,
+      "url": "https://papers.nips.cc/paper/2020/file/e32cc80bf07915058ce90722ee17bb71-Paper.pdf",
+      "relevance": "Alternating membership and cluster-model optimization; compare to retained individual parameters and regularization-center distances."
+    }
+  },
+  "result_policy": [
+    "No pooling of E2 and E3",
+    "No transfer of old OE-to-LPV matrix/LQI findings to E0",
+    "No fabricated E4 numerical placeholders",
+    "No new compute before the target protocol and failure handling are fixed"
+  ],
+  "original_experimental_artifacts_modified": false,
+  "new_optimizer_calls": 0,
+  "new_simulations": 0
+}
