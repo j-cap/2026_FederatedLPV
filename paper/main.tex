@@ -1,1026 +1,671 @@
 \documentclass[conference]{IEEEtran}
-\usepackage{amsmath,amssymb,booktabs,graphicx,microtype}
-\usepackage{needspace}
-\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
-\usepackage{xcolor}
-% Revision wrappers are preserved for source history; the review copy is black.
-\definecolor{revisionblue}{RGB}{0,0,0}
-\newcommand{\revisioncolor}{black}
-\newcommand{\secondrevisioncolor}{black}
-\usepackage[caption=false,font=footnotesize]{subfig}
-\captionsetup[subfloat]{farskip=0pt,captionskip=2pt}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype,balance}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Federated LPV Identification for Heterogeneous Vehicles with Limited Local Speed Coverage},
-pdfauthor={},pdfkeywords={federated identification, LPV systems, incomplete speed coverage}}
-\graphicspath{{../results/figures/}}
-\input{oe_confirmation_numbers}
-\input{oe_control_numbers}
-\input{oe_transient_numbers}
+\hypersetup{pdftitle={Personalized Federated Identification of Continuous-Time Vehicle Dynamics},
+ pdfauthor={},pdfkeywords={federated identification, physical models, personalized learning, vehicle dynamics}}
+\input{continuous_time_numbers}
 \newcommand{\R}{\mathbb{R}}
-\newcommand{\rank}{\operatorname{rank}}
-% Clean reading copy for feedback: all revision colors are black.
-% Revision wrappers remain in the source; reviewed text and notation are unchanged.
-\definecolor{revisiongreen}{RGB}{0,0,0}
-\newcommand{\rev}[1]{\textcolor{revisiongreen}{#1}}
-% Follow-up revision layer, also disabled for the clean copy.
-\definecolor{revisionred}{RGB}{0,0,0}
-\newcommand{\revred}[1]{\textcolor{revisionred}{#1}}
-% Only the focused November review corrections are highlighted.
-\definecolor{focusedrevision}{RGB}{190,0,0}
-\newcommand{\focusrev}[1]{\textcolor{focusedrevision}{#1}}
 \newcommand{\bs}[1]{\boldsymbol{#1}}
 \newcommand{\method}[1]{\textit{#1}}
-\newcommand{\RestrictedLocal}{\method{Restricted Local}}
-\newcommand{\SmoothLocal}{\method{Smooth Local}}
-\newcommand{\GlobalModel}{\method{Global}}
-\newcommand{\GroupedFL}{\method{Grouped FL}}
-\newcommand{\NominalLTI}{\method{Nominal LTI}}
-\newcommand{\ReferenceLPV}{\method{Reference LPV}}
-
-\title{Federated LPV Identification \revred{for Heterogeneous}\\\revred{Vehicles with} \rev{Limited} Local \rev{Speed} \revred{Coverage}}
-% Anonymous review copy; set \reviewcopyfalse only after completing author metadata.
-\newif\ifreviewcopy
-\reviewcopytrue
-\ifreviewcopy
+\newcommand{\LocalOE}{\method{Local OE}}
+\newcommand{\NominalPrior}{\method{Nominal prior}}
+\newcommand{\SharedPrior}{\method{Shared prior}}
+\newcommand{\LearnedGroups}{\method{Learned groups}}
+\newcommand{\GuardedGroups}{\method{Guarded groups}}
+\newcommand{\MixedGroups}{\method{Mixed groups}}
+\newcommand{\OracleFamily}{\method{Oracle family}}
+\title{Personalized Federated Identification of\\Continuous-Time Vehicle Dynamics}
 \author{}
-\else
-\author{\IEEEauthorblockN{Jakob Weber et al.}
-\IEEEauthorblockA{Author list and affiliations to be completed}}
-\fi
 \begin{document}
 \maketitle
+
 \begin{abstract}
-\begingroup
-\rev{Lateral vehicle control across varying speeds requires models that describe
-how steering responses change with longitudinal velocity. Yet each vehicle
-may supply} identification data \rev{over} only \rev{a} narrow speed \rev{range. We develop}
-\revred{a federated identification method that combines complementary observations
-from heterogeneous vehicles into group-specific} linear-parameter-varying (LPV) models.
-\rev{Each vehicle estimates} fixed-speed models from \rev{noisy state
-measurements} and known applied steering \rev{using} output-error \rev{identification.
-Clients then exchange additive} statistics and \rev{model-assignment} scores \rev{to
-learn group-specific} LPV \rev{models} without \rev{transmitting} trajectories.
-Across ten independent simulated vehicle fleets, mean matrix error at
-locally unobserved speeds is \OEFederatedUnseen\%, compared with
-\OESmoothLocalUnseen\% for \rev{local identification with smoothness regularization}
-and \OEGlobalUnseen\% for \rev{pooling all vehicles}. Diagnostics show that
-accurate local estimates alone do not ensure \rev{informative groups.
-Closed-loop yaw-rate tracking uses} linear-quadratic-integral (LQI)
-\rev{controllers designed from} the \rev{identified models without further adaptation. Under noise-free state feedback,
-the proposed method satisfies} the tested constraints and improves mean
-tracking over \rev{a} fixed nominal controller. \rev{Additional} gains over \rev{pooling
-all vehicles} are small in absolute terms and depend on the recipient.
-\endgroup
+Short vehicle records may cover only one speed although a dynamics model is
+needed across a wider operating range. Physical equations provide a speed law
+but finite noisy records can leave substantial parameter uncertainty. We
+formulate personalized federated identification of continuous-time lateral
+vehicle dynamics from local steering and yaw-rate records. Each vehicle
+retains its own physical parameters while the fleet learns group-specific
+regularization centers in log-parameter space. A training-only elbow rule
+selects the number of centers. Forecasts outside an assigned group's speed
+support use the same vehicle's unclustered federated fit. In a ten-fleet
+simulation benchmark with a supplied count of three, the guarded method
+reduces mean yaw prediction error at locally unseen speeds by
+\CTGainShared\% relative to one learned shared prior and by
+\CTGainNominal\% relative to a strong fixed nominal prior. Both comparisons
+improve in nine fleets. A separate three-fleet development study selects three
+centers from candidates one through six and retains the fixed-count result.
+Individual losses remain and the safeguard's incremental benefit is not
+established. Fresh confirmation of the complete count-selecting pipeline
+remains pending.
 \end{abstract}
 \begin{IEEEkeywords}
-federated identification, LPV systems, \rev{limited speed} coverage,
-heterogeneous vehicles
+Federated system identification, personalized learning, continuous-time models,
+vehicle lateral dynamics.
 \end{IEEEkeywords}
 
-\section{Introduction}
-\begingroup\color{\revisioncolor}
-Model-based vehicle control requires dynamics models that remain useful as
-operating conditions change. For lateral motion, longitudinal speed affects
-the relationship between steering, sideslip, and yaw rate. A model identified
-near one operating point may therefore be inadequate elsewhere. LPV models
-represent this dependence explicitly, making identification across the intended
-speed range a central requirement \cite{toth2010lpv,bamieh2002}.
+\section{Introduction}\label{sec:introduction}
+A lateral vehicle model should describe how a steering response changes with
+speed. Collecting informative data throughout that range can require repeated
+experiments on every vehicle. Here each vehicle contributes one short record
+at one constant speed. Other vehicles provide records at different speeds
+and with different physical parameters. The objective is to improve each
+participating vehicle's prediction at locally unseen speeds while retaining
+its measured trajectories locally.
 
-Obtaining that coverage separately for every vehicle is a demanding calibration
-task. A vehicle may provide measurements over only a narrow part of its
-intended operating range. Those measurements constrain the observed response,
-but a flexible speed-dependent model can remain undetermined outside that
-region. Repeating measurements at the same speeds reduces noise without
-resolving missing scheduling directions. The resulting problem is therefore
-incomplete operating information as well as limited sample count.
+Physical structure is central to this problem. A bicycle model incorporates
+speed explicitly through the force balance and axle slip angles
+\cite{rajamani2012}. Thus a physical model fitted at one speed can already
+predict at another. The relevant question is whether information learned
+from peers improves that prediction beyond a strong local physical fit and
+an independently specified engineering prior. Poor unregularized estimation
+alone does not demonstrate a need for federation.
 
-Fleet collaboration offers a way to fill these gaps: one vehicle's unobserved
-speeds may be covered by others. Yet differences in mass, inertia, and tire
-properties make their measurements only approximately compatible. Pooling
-all vehicles can introduce bias, while separating them too aggressively can
-leave each group without sufficient speed coverage. What is needed is selective
-sharing that supplies missing operating information without overwhelming a
-recipient's dynamics with incompatible data. Crucially, the partners must be
-chosen from partial observations, before complete local models are available.
-
-We address this need through federated LPV identification. Vehicles keep
-trajectories locally, exchange additive statistics, and evaluate candidate
-group \rev{models} at their observed speeds. Alternating assignment and regression
-learns \rev{speed-dependent models} over the \rev{target} interval. The central question
-is whether groups inferred from partial \rev{observations} can \rev{supply} complementary
-\rev{speed information while describing} their \rev{members}' dynamics \rev{accurately}.
-Figure~\ref{fig:overview} summarizes the procedure.
-
-Existing work supplies important components of this approach. Local LPV
-identification constructs \rev{speed-dependent models} from operating-point
-models \cite{ferranti2017}. Federated learning provides a framework for
-collaboration without centralizing records \cite{mcmahan2017fedavg}, and
-FedSysID characterizes the effect of dynamical heterogeneity on collaborative
-identification \cite{wang2023fedsysid}. IFCA alternates cluster assignment
-and model optimization \cite{ghosh2020ifca}. Clustered SysID applies this
-structure to LTI systems with identical dynamics within each true cluster
-\cite{toso2023clusteredsysid}. IC-SYSID adds incremental clustering and
-stability promotion \cite{kececi2025clustercraft}, while
-\cite{weber2026ifac} uses uncertainty-aware grouping for vehicle controller design.
-
-Our distinction is the joint requirement of \rev{similar dynamics} and
-complementary \rev{speed observations}. Each \rev{vehicle's observations leave} its LPV
-regression \rev{underdetermined}, and \rev{vehicles assigned to one group need} not \rev{have
-identical dynamics}. We \rev{adapt} the established alternating clustering structure
-to this \rev{setting} and make the following contributions:
-\begin{enumerate}
-
-\item We formulate LPV identification from \rev{limited} local speed \rev{ranges} in
-common physical-state coordinates, \rev{distinguishing missing speed} information
-from \rev{uncertainty in the fixed-speed estimates}.
-\item We develop a federated procedure that \rev{combines local output-error
-estimates into group-specific} LPV \rev{models}. Additive statistics and local
-assignment scores allow \rev{vehicles to select sharing partners before each
-has identified its own model across the target speed range}.
-\item We evaluate \rev{identification at locally unobserved speeds} against local
-\rev{regularization} and global pooling on ten independent vehicle fleets.
-\rev{Closed-loop yaw-rate tracking with controllers designed from} the \rev{learned
-models assesses whether improved} identification \rev{also benefits} control.
-\end{enumerate}
-Sections~II and III \rev{introduce} the identification problem and federated
-\rev{method}. Section~IV describes the benchmark \rev{and evaluation protocol}.
-Sections~V and VI report identification \rev{accuracy} and \rev{closed-loop} tracking.
-Section~VII discusses the findings and \rev{limitations, and Section~VIII} concludes.
-\endgroup
+A single learned prior may reduce estimation variance but can also pull a
+vehicle toward unsuitable fleet parameters. This issue is particularly
+relevant when compact cars, sports cars and SUVs share information.
+We therefore retain individual vehicle parameters and learn several
+regularization centers. Their assignments express useful parameter sharing
+rather than an assertion that all members have identical dynamics.
+Figure~\ref{fig:overview} summarizes the resulting identification and forecast
+procedure.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.99\textwidth]{paper_method_overview.pdf}
-\caption{\rev{Federated} LPV identification \rev{from limited local speed ranges}.
-(a) Illustrative \rev{vehicles} and groups. \rev{Each local} speed \rev{block supplies only}
-two or three \rev{independent scheduling directions} for a seven-function basis;
-\rev{combining observations} can \rev{provide all} seven. (b) Clients estimate fixed-speed
-models from state \rev{measurements} and known applied steering. \rev{They exchange
-additive statistics and assignment scores, while trajectories remain local.
-Group regression and assignment alternate, and a BIC-based score selects the
-group count}. The \rev{target speed range} is 10--30 m/s along \rev{a} prescribed
-cornering \rev{condition. Closed-loop tracking assesses the use of the learned
-models for controller design}.}
+\includegraphics[width=\textwidth]{figures/ct_method_overview.pdf}
+\caption{Personalized physical identification with local measured records.
+Clients exchange fitted log parameters and scalar training losses with the
+coordinator. The coordinator updates assignments and prior centers.
+Converged training objectives determine the number of centers. Each vehicle's
+forecast uses its grouped fit within its group's training-speed interval and
+its own SharedPrior fit outside that interval. Labels and forecast errors
+are excluded from fitting, restart selection, count selection and routing.}
 \label{fig:overview}
 \end{figure*}
 
-\section{Identification Problem}
-\begingroup
-\rev{Each vehicle needs a model across the target speed range but provides
-measurements at only a few speeds. First, we identify a fixed-speed model}
-from \rev{each trajectory. Second, we combine these estimates into} an LPV \rev{model,
-using other vehicles}' \rev{observations to supply missing speed} information.
+Regularized personalization and clustered federated learning are established
+foundations. pFedMe learns personalized models through local objectives
+regularized toward a shared reference \cite{dinh2020pfedme}. IFCA alternates
+cluster identification and cluster-model optimization \cite{ghosh2020ifca}.
+FedSysID studies collaborative estimation of heterogeneous linear systems
+from input--state trajectories \cite{wang2023fedsysid}. Clustered system
+identification further groups linear dynamics to learn cluster models
+\cite{toso2023clusteredsysid}. These works motivate the sharing mechanism.
+Our formulation instead retains a physical parameter vector for every
+vehicle and identifies it through simulated yaw outputs with latent sideslip
+and tire forces. We do not transfer their convergence or sample-complexity
+guarantees to this bounded nonlinear output-error problem.
 
-\subsection{Local identification from \rev{state measurements}}
-Consider $M$ vehicles indexed by $i\in\{1,\ldots,M\}$ and the target
-speed interval $\mathcal V=[v_{\min},v_{\max}]$, \rev{where}
-$0<v_{\min}<v_{\max}$. Vehicle $i$ has state
-$\bs{x}_i=[\beta_i,r_i]^\top\in\R^2$, comprising sideslip angle $\beta_i$
-and yaw rate $r_i$, and \rev{scalar} front-wheel steering input \rev{$u_i$.
-Both states} are \rev{measured}:
-$\bs{y}_{i,k}=\bs{x}_{i,k}+\bs{\nu}_{i,k}$, where $k$ indexes samples
-\rev{and $\bs{\nu}_{i,k}\in\R^2$ is measurement noise}.
-Applied steering and longitudinal speed are assumed known.
+Vehicle lateral identification also includes input--output LPV formulations
+such as the set-membership approach in \cite{cerone2011}. The present
+estimator fits nonlinear continuous-time physical equations directly.
+Its distinction lies in personalized regularization learned from distributed
+vehicle records and in the controlled assessment of that sharing. The
+presence of speed in these equations is not itself a new LPV identification
+result. Nor is the method presented as a new general clustered FL algorithm.
 
-Vehicle $i$ supplies trajectories at $n_i$ observed speeds
-$\mathcal V_i=\{v_{i,1},\ldots,v_{i,n_i}\}\subset\mathcal V$.
-\revred{At each observed speed $v$, vehicle $i$ records $N_i(v)+1$ state measurements}
-$\bs{y}_{i,0},\ldots,\bs{y}_{i,N_i(v)}$, \revred{sampled every $T_s$ seconds,
-and the $N_i(v)$ applied steering inputs}
-$u_{i,0},\ldots,u_{i,N_i(v)-1}$ \revred{between successive measurements}.
-Section~IV specifies \rev{how these data are collected}.
+The paper makes two contributions:
+\begin{enumerate}
+\item A trajectory-local formulation of personalized physical vehicle
+identification with learned group priors, training-only count selection
+and an explicit speed-support forecast rule.
+\item A heterogeneous-fleet evaluation against unregularized local fitting,
+a strong fixed nominal prior and unclustered personalized FL. The evaluation
+reports prediction gains, count sensitivity and harmful transfer.
+\end{enumerate}
+The current evidence comprises a fixed-count primary benchmark and a separate
+count-selection development study. Confirmation of the complete adaptive
+pipeline is kept distinct throughout the paper.
 
-\rev{Output-error (OE) identification estimates an} affine \rev{state-space} model by
-comparing its simulated \rev{response} with the \rev{state} measurements. \rev{Suppressing
-$i$ and $v$ for} one vehicle--speed pair, write
-\begingroup\color{revisiongreen}
+\section{Physical Identification Problem}\label{sec:problem}
+\subsection{Continuous-time lateral dynamics}
+Consider a vehicle at known constant longitudinal speed $v>0$. Let $l_f$ and
+$l_r$ be the known distances from the center of gravity to the axles and
+$L=l_f+l_r$. The state is
+$\bs{x}=[\beta,r,q_f,q_r]^\top$, where $\beta$ is sideslip, $r$ is yaw rate
+and $q_f=F_{yf}/m$, $q_r=F_{yr}/m$ are lateral axle forces per unit mass.
+The applied front steering angle is $\delta$. Define
+\begin{align}
+ \alpha_f&=\delta-\beta-l_f r/v,&
+ \alpha_r&=-\beta+l_r r/v,\label{eq:slip}\\
+ b_f&=\mu g l_r/L,&b_r&=\mu g l_f/L,\label{eq:capacities}\\
+ \bar q_f&=b_f\tanh(a_f\alpha_f/b_f),&
+ \bar q_r&=b_r\tanh(a_r\alpha_r/b_r),\label{eq:forces}
+\end{align}
+with $a_f=C_f/m$, $a_r=C_r/m$ and $g=9.81$ m/s$^2$. The dynamics are
 \begin{equation}
- \widehat{\bs{x}}_{k+1}=\bs{A}\widehat{\bs{x}}_k+\bs{B}u_k+\bs{c},
- \qquad \widehat{\bs{x}}_0=\bs{\zeta},
- \label{eq:transition}
+\begin{aligned}
+ \dot\beta&=(q_f+q_r)/v-r,\\
+ \dot r&=\rho(l_fq_f-l_rq_r),\\
+ \dot q_f&=(v/\sigma_f)(\bar q_f-q_f),\\
+ \dot q_r&=(v/\sigma_r)(\bar q_r-q_r),
+\end{aligned}\label{eq:dynamics}
 \end{equation}
-\endgroup
-where $\bs{A}\in\R^{2\times2}$, $\bs{B}\in\R^{2\times1}$,
-$\bs{c}\in\R^2$, and $\bs{\zeta}\in\R^2$ are \rev{estimated} jointly.
-\rev{For measurement-noise} standard deviations \rev{$\sigma_\beta,\sigma_r>0$, define
-$\bs{W}=\operatorname{diag}(\sigma_\beta^{-1},\sigma_r^{-1})$}.
-With $N=N_i(v)$, the \rev{OE} objective is
-\begingroup\color{revisiongreen}
+where $\rho=m/I_z$ and $\sigma_f,\sigma_r$ are positive relaxation lengths.
+The individual fitted vector is
 \begin{equation}
- \mathcal L(\bs{A},\bs{B},\bs{c},\bs{\zeta})=
- \frac{1}{2(N+1)}\sum_{k=0}^{N}
- \|\bs{W}(\widehat{\bs{x}}_k-\bs{y}_k)\|_2^2,
- \label{eq:local}
+ \bs\theta_i=[a_{f,i},a_{r,i},\rho_i,\mu_i,\sigma_{f,i},\sigma_{r,i}]^\top.
+ \label{eq:parameters}
 \end{equation}
-\endgroup
-where $\|\cdot\|_2$ is the Euclidean norm and \rev{the simulated state} follows
-\eqref{eq:transition} without resetting to \rev{measurements}.
-The offset $\bs{c}$ avoids requiring a known equilibrium center, \rev{and
-$\bs{\zeta}$ describes the state} at the \rev{start} of the \rev{identification segment,
-after the vehicle has approached steady cornering}.
+It contains physical ratios rather than separately identifiable absolute
+mass, inertia and axle stiffness. The tanh force law and relaxation dynamics
+are used in both the simulated plant and the estimator.
 
-\rev{The estimated matrices $\widehat{\bs{A}}_i(v)$} and
-\rev{$\widehat{\bs{B}}_i(v)$ form} the \rev{row vector
-$\widetilde{\bs{m}}_i(v)\in\R^{1\times6}$, ordered as
-$[\widehat A_{i,11},\widehat A_{i,12},\widehat A_{i,21},
-\widehat A_{i,22},\widehat B_{i,1},\widehat B_{i,2}]$.
-They supply} the scheduling dataset
-\rev{$\mathcal D_i=\{(v,\widetilde{\bs{m}}_i(v)):v\in\mathcal V_i\}$.
-The estimated} offsets and initial states remain local.
-
-\subsection{\rev{Missing speed} information and \rev{group models}}
-Let $\bs{\phi}(v)\in\R^L$ contain $L$ linearly independent scheduling
-functions shared by all vehicles. Define
-$\bs{\Phi}_i\in\R^{n_i\times L}$ and $\bs{Y}_i\in\R^{n_i\times6}$
-with rows $\bs{\phi}(v_{i,\ell})^\top$ and
-\rev{$\widetilde{\bs{m}}_i(v_{i,\ell})$}, respectively.
-The setting of interest has
+\subsection{Local measurements and output-error fitting}
+Vehicle $i$ holds applied steering samples, noisy yaw-rate samples, its
+training speed $v_i$ and its geometry. All records start from the known
+settled state $\bs{x}(0)=\bs{0}$. Sideslip and axle forces are simulated
+latent states. For samples $t_k=kT_s$,
 \begin{equation}
- \rank\bs{\Phi}_i<L.
- \label{eq:local-deficiency}
+ y_{i,k}=r_i(t_k;\bs\theta_i)+\epsilon_{i,k}.
+ \label{eq:measurement}
 \end{equation}
-\rev{Then some} nonzero $\bs{U}_i\in\R^{L\times6}$ \rev{satisfies}
-$\bs{\Phi}_i\bs{U}_i=\bs{0}$. \rev{Adding $\bs{U}_i$ to a} coefficient
-\rev{matrix leaves predictions} at observed speeds \rev{unchanged} but can \rev{change
-predictions} elsewhere. Additional samples at the same speeds cannot remove
-this ambiguity. \rev{Exciting the dynamics at a fixed speed} and \rev{observing their
-variation with speed} are therefore separate requirements.
-
-For $K$ \rev{group models}, let $g_i\in\{1,\ldots,K\}$ assign vehicle $i$ to
-a group with coefficients $\bs{\Theta}_{g_i}\in\R^{L\times6}$.
-\rev{To describe approximation error, let $\bs{m}_i^\star(v)$ collect the
-vehicle's linearized dynamic matrices, defined for evaluation in Section~IV}.
-Write
-\begingroup\color{revisiongreen}
+Let $\widehat r_{i,k}(\bs z)$ be the simulated yaw response with
+$\bs\theta=\exp(\bs z)$, known applied input and known geometry. The local
+loss is the noise-scaled sum of squared output errors
 \begin{equation}
- \bs{m}_i^\star(v)=\bs{\phi}(v)^\top\bs{\Theta}_{g_i}+\bs{d}_i(v).
- \label{eq:map}
+ L_i(\bs z)=\sum_{k=0}^{N_i}
+ \left[\frac{\widehat r_{i,k}(\bs z)-y_{i,k}}{s_r}\right]^2,
+ \qquad \bs z\in\mathcal Z,
+ \label{eq:local-loss}
 \end{equation}
-\endgroup
-\rev{The row vector} $\bs{d}_i(v)\in\R^{1\times6}$ \rev{accounts for} basis
-approximation and \rev{differences between a vehicle and its group model.
-Pooling} can supply missing \rev{speed information}, but this mismatch \rev{can reduce
-the benefit for individual vehicles. It is distinct} from \rev{errors in the}
-local \rev{OE estimates caused by measurement noise, finite-amplitude motion,
-and numerical optimization}.
+where $s_r$ is the yaw-noise standard deviation and $\mathcal Z$ is a common
+box in log coordinates. This sum is not divided by record length. All
+benchmark records have equal length and noise scale.
 
-\subsection{\revred{Federated identification task}}
-Given \rev{the local datasets}, we seek $K$, assignments $g_i$, and coefficients
-\rev{$\widehat{\bs{\Theta}}_g$ giving
-$\widehat{\bs{m}}_i(v)=\bs{\phi}(v)^\top\widehat{\bs{\Theta}}_{g_i}$
-across $\mathcal V$}. Clients exchange the statistics and scores defined
-\rev{below. True vehicle} parameters, reference matrices, and \rev{physical} family
-labels are excluded from fitting and grouping. Each \rev{vehicle contributes}
-its \rev{observed speeds, and evaluation} concerns \rev{predictions at its locally}
-unobserved speeds. \rev{The target domain is} the \rev{prescribed} speed interval along
-\rev{a cornering condition, rather than} the \rev{full} nonlinear state--input domain.
-\endgroup
+The target is a clean yaw forecast under a new prescribed steering probe at
+a speed unseen by that vehicle. The main endpoint uses other vehicles'
+anchor speeds within the fleet-covered interval. Equations
+\eqref{eq:slip}--\eqref{eq:dynamics} already supply speed dependence.
+Limited local data therefore motivate regularization rather than a blanket
+claim of structural impossibility at an unseen speed.
 
-\section{Federated \rev{Learning of Group-Specific LPV Models}}
-\begingroup
-Using $\bs{Y}_i$ and $\bs{\Phi}_i$, we alternate \rev{group-model regression}
-and \rev{vehicle assignment based on} agreement at observed speeds.
-\rev{A complexity-penalized} residual \rev{score} selects the group count.
-\rev{We call this procedure \GroupedFL{}. It selects} sharing partners from
-partial observations; group coverage is assessed afterward rather than enforced.
-
-\subsection{\rev{Group regression from additive statistics}}
-\rev{Given} the \rev{current assignments, define the} vehicles in group $g$ \rev{as
-$\mathcal I_g=\{i:g_i=g\}$. Their coefficient matrix} minimizes
-\begingroup\color{revisiongreen}
+\section{Personalized Federated Identification}\label{sec:method}
+\subsection{Local fitting and one learned prior}
+\LocalOE{} minimizes \eqref{eq:local-loss}. The fixed-prior comparator solves
 \begin{equation}
- \widehat{\bs{\Theta}}_g=\arg\min_{\bs{\Theta}\in\R^{L\times6}}
- \left\{\sum_{i\in\mathcal I_g}\|\bs{Y}_i-\bs{\Phi}_i\bs{\Theta}\|_F^2
-       +\rho\|\bs{\Theta}\|_F^2\right\},
+ \widehat{\bs z}_i^{\rm nom}\in\arg\min_{\bs z\in\mathcal Z}
+ L_i(\bs z)+\|\bs W(\bs z-\bs\eta_0)\|_2^2,
+ \label{eq:nominal-prior}
+\end{equation}
+where $\bs\eta_0$ is an independently designed nominal log center and
+$\bs W=\operatorname{diag}(10,10,10,0,4,4)$. Friction is unregularized.
+The weights are residual multipliers, so their squares enter the penalty.
+They are fixed across all learned-prior and fixed-prior comparisons.
+
+\SharedPrior{} learns one center from all clients while retaining an
+individual $\bs z_i$. It is unclustered personalized FL. It does not impose
+one common physical model. Comparing grouped priors with this method isolates
+the added value of several centers beyond learning one population center.
+The word prior denotes a regularizer here. The method does not compute a
+calibrated posterior distribution.
+
+\subsection{Group-specific priors and alternating updates}
+For a supplied count $K$, let $c_i\in\{1,\ldots,K\}$ assign vehicle $i$ to
+center $\bs\eta_{c_i}$. We minimize
+\begin{equation}
+ \mathcal J_K=\sum_{i=1}^{M}
+ \left[L_i(\bs z_i)+\|\bs W(\bs z_i-\bs\eta_{c_i})\|_2^2\right],
+ \quad \bs z_i\in\mathcal Z.
  \label{eq:group-objective}
 \end{equation}
-\endgroup
-where $\|\cdot\|_F$ is the Frobenius norm and \rev{$\rho>0$ is a common} ridge
-\rev{parameter}. Each speed--matrix target has equal weight. Client $i$ computes
-$\bs{G}_i=\bs{\Phi}_i^\top\bs{\Phi}_i\in\R^{L\times L}$ and
-$\bs{H}_i=\bs{\Phi}_i^\top\bs{Y}_i\in\R^{L\times6}$.
-The server sums these statistics and solves
-\begingroup\color{revisiongreen}
+Initialization uses the fitted Local OE log vectors. K-means in weighted
+log coordinates supplies initial labels for $K>1$. The server receives no
+family labels or generating parameters for this step.
+
+A round consists of three updates. First each client approximately solves
 \begin{equation}
- \left(\sum_{i\in\mathcal I_g}\bs{G}_i+\rho\bs{I}_L\right)
- \widehat{\bs{\Theta}}_g=\sum_{i\in\mathcal I_g}\bs{H}_i,
- \label{eq:fed}
+ \bs z_i^{+}\approx\arg\min_{\bs z\in\mathcal Z}
+ L_i(\bs z)+\|\bs W(\bs z-\bs\eta_{c_i})\|_2^2
+ \label{eq:client-update}
 \end{equation}
-\endgroup
-where $\bs{I}_L$ is the identity matrix. For \rev{the same assignments}, this \rev{is}
-the \rev{centralized ridge-regression} solution in exact arithmetic, without
-\rev{transmitting the local targets} $\bs{Y}_i$.
-
-\rev{Let $\bs{\Phi}_g$ stack} the \rev{designs of the} group \rev{members}. The unregularized
-fit \rev{is} unique \rev{exactly when} $\rank\bs{\Phi}_g=L$, \rev{since its} Gram matrix
-is $\bs{\Phi}_g^\top\bs{\Phi}_g$. \rev{Thus complementary observations} can
-resolve missing scheduling directions. \rev{Ridge regularization gives a unique
-solution even without full rank, but does not add information. Conditioning,
-local estimation} error, and \rev{within-group} mismatch also affect prediction accuracy.
-
-\subsection{\rev{Vehicle assignment} and \rev{group-count} selection}
-\focusrev{Assignment errors are normalized using a common positive diagonal
-matrix $\bs{D}\in\R^{6\times6}$. Its entries are the standard deviations
-of the six matrix targets over all observed vehicle--speed pairs, subject
-to a common lower bound. The server computes $\bs{D}$ once from aggregated
-local moments and keeps it fixed throughout grouping. Client $i$ returns}
-\begingroup\color{revisiongreen}
+starting from its current vector. The server then assigns
 \begin{equation}
- q_{ig}=\|(\bs{Y}_i-\bs{\Phi}_i\widehat{\bs{\Theta}}_g)
-             \bs{D}^{-1}\|_F^2,\quad g=1,\ldots,K.
- \label{eq:score}
+ c_i^{+}\in\arg\min_{g=1,\ldots,K}
+ \|\bs W(\bs z_i^{+}-\bs\eta_g)\|_2^2
+ \label{eq:assignment}
 \end{equation}
-\endgroup
-\rev{The lowest score determines its assignment}, with ties \rev{resolved by} the
-lowest \rev{group} index. \focusrev{For fixed $K$ and $\bs{D}$, both exact updates
-are nonincreasing in $\mathcal J=\sum_i q_{i,g_i}
-+\rho\sum_g\|\bs{\Theta}_g\bs{D}^{-1}\|_F^2$, with scores evaluated
-at the current coefficients. Scaling each output column's residual and
-ridge penalty equally leaves~\eqref{eq:fed} unchanged. This does not
-guarantee global optimality or informative coverage.}
-
-\rev{Initialization first fits} one \rev{model to} all vehicles, \rev{denoted} \GlobalModel{},
-\rev{with coefficients $\widehat{\bs{\Theta}}_0$}. Client $i$ sends its mean residual
-\begingroup\color{revisiongreen}
+and updates every nonempty center by
 \begin{equation}
- \bs{a}_i=\frac{1}{n_i}\sum_{\ell=1}^{n_i}
- \left[\widetilde{\bs{m}}_i(v_{i,\ell})-
- \bs{\phi}(v_{i,\ell})^\top\widehat{\bs{\Theta}}_0\right].
- \label{eq:initial-summary}
+ \bs\eta_g^{+}=\frac{1}{|\mathcal I_g|}\sum_{i\in\mathcal I_g}\bs z_i^{+},
+ \qquad \mathcal I_g=\{i:c_i^{+}=g\}.
+ \label{eq:center}
 \end{equation}
-\endgroup
-The server standardizes \rev{residual entries} across clients and applies K-means,
-\rev{using only observed-speed information. Constant entries use unit scale}.
+Empty centers are retained and their absence from the active partition is
+reported. The unweighted mean in \eqref{eq:center} minimizes the common
+weighted quadratic penalty in each regularized coordinate. Its friction
+coordinate has no effect on that penalty.
 
-\rev{For} residual sum \rev{$\mathrm{SSE}=\sum_i q_{i,g_i}$} and scalar target count
-$n=6\sum_i n_i$, the Bayesian information criterion (BIC) based score is
-\begingroup\color{revisiongreen}
+For fixed $K$, exact local minimization, lowest-distance assignment and the
+center update are nonincreasing steps for \eqref{eq:group-objective}.
+The implementation uses bounded finite-budget local solves and numerical
+termination checks. This conditional descent observation is not a guarantee
+of a globally optimal partition or convergence of every restart.
+
+Each client uploads six fitted log parameters and its scalar data loss.
+The server sends its assigned six-coordinate center. The trajectories remain
+at the client interface. Training speeds and memberships are additionally
+used to construct forecast support. Parameter and loss disclosure is not a
+formal privacy guarantee.
+
+\subsection{Training-only selection of the number of centers}\label{sec:k}
+The complete method considers $K=1,\ldots,6$. For each $K>1$, three seeded
+restarts are attempted. Only converged restarts are eligible and the smallest
+final training objective is retained. The SharedPrior solution supplies
+$K=1$. Let $J_K$ denote these retained objective values.
+
+A solution with fewer centers remains feasible when additional centers may
+be unused. We therefore retain the actual model that attains the at-most-$K$
+envelope
 \begin{equation}
- \mathrm{BIC}=n\log\!\left(\max\{\mathrm{SSE}/n,10^{-12}\}\right)
-                 +p_K\log n,
- \label{eq:bic}
+ F_K=\min_{1\leq j\leq K}J_j,\qquad
+ o_K\in\arg\min_{1\leq j\leq K}J_j.
+ \label{eq:envelope}
 \end{equation}
-\endgroup
-where $p_K=6LK+K-1$ counts \rev{model} coefficients \rev{and} a nominal mixture-weight
-term. \rev{This is a heuristic complexity penalty: mixture} weights are not
-estimated, and OE target \rev{entries} need not be independent.
-\rev{Algorithm~\ref{alg:federated-lpv}} selects the \rev{lowest-scoring candidate},
-including \GlobalModel{} at $K=1$. \rev{A minimum} group size \rev{limits small groups
-but} does not \rev{guarantee sufficient speed coverage}.
+For $F_1>F_6$, define normalized coordinates and chord gaps by
+\begin{equation}
+ x_K=\frac{K-1}{5},\quad
+ y_K=\frac{F_K-F_6}{F_1-F_6},\quad
+ d_K=1-x_K-y_K.
+ \label{eq:elbow}
+\end{equation}
+The selected cap maximizes $d_K$. The selected fit has originating count
+$o_K$ at that cap. The rule instead returns $K=1$ when
+\begin{equation}
+ \frac{F_1-F_6}{\max\{1,|F_1|\}}<0.005
+ \quad\text{or}\quad \max_K d_K<0.10.
+ \label{eq:conservative-elbow}
+\end{equation}
+Zero span gives zero gaps. Equal objective values choose the smaller
+originating count. Equal maximum gaps choose the smaller cap. Restart ties
+use their fixed key order. Nominal count, originating count and active group
+count are recorded separately.
 
-\begin{algorithm}[t]
+The range and thresholds are part of the rule. A missing eligible candidate
+at any $K$ makes automatic selection unavailable. This case is preserved as
+a failure rather than repaired with forecast errors or excluded from the
+cohort. Family labels, forecast responses and test RMSEs never enter
+\eqref{eq:envelope}--\eqref{eq:conservative-elbow}.
 
-\SetAlCapFnt{\footnotesize}
-\SetAlCapNameFnt{\footnotesize}
-\SetKwComment{Phase}{}{}
-\SetCommentSty{textbf}
-\DontPrintSemicolon
-\caption{Federated Learning \rev{of Group-Specific LPV} Models}
-\label{alg:federated-lpv}
-\footnotesize
-\KwIn{\rev{$M$ participating vehicles with local} designs $\bs{\Phi}_i$ and
-OE targets $\bs{Y}_i$; common basis \rev{$\bs{\phi}(v)\in\R^L$;
-ridge} $\rho$; \rev{maximum groups $K_{\max}$; restart budget $N_{\rm start}$;
-iteration limit $T_{\max}$; minimum group size $M_{\min}$}.}
-\KwOut{\rev{Group count} $K$, assignments $g_i$, and coefficients
-\rev{$\widehat{\bs{\Theta}}_g$}, $g=1,\ldots,K$.}
-\Phase{\rev{Initialize from locally observed dynamics}}
-\textbf{Clients:} send \rev{$\bs{G}_i,\bs{H}_i$}, counts, and target \rev{moments}\;
-\textbf{Server:} fit \GlobalModel{} by~\eqref{eq:fed}; compute $\bs{D}$;
-\rev{send $\widehat{\bs{\Theta}}_0,\bs{D}$ to clients}\;
-\textbf{Clients:} \rev{return} mean residuals $\bs{a}_i$ from~\eqref{eq:initial-summary}\;
-\textbf{Server:} standardize \rev{residual} entries across clients\;
-\Phase{\rev{Fit} and \rev{compare candidate groupings}}
-\For{\rev{$K=1,\ldots,K_{\max}$}}{
- Use one start for $K=1$ and \rev{$N_{\rm start}$} starts otherwise\;
- \For{each start}{
-  \rev{Set} $g_i=1$ \rev{for} $K=1$; otherwise initialize \rev{assignments} by K-means\;
-  \For{\rev{$t=1,\ldots,T_{\max}$}}{
-   Discard this start if any group has fewer than \rev{$M_{\min}$} vehicles\;
-   \textbf{Clients:} send $\bs{G}_i,\bs{H}_i$ and group tags\;
-   \textbf{Server:} fit \rev{groups} by~\eqref{eq:fed}; \rev{send} all \rev{coefficients to clients}\;
-   \textbf{Clients:} return scores $q_{ig}$ from~\eqref{eq:score}\;
-   \textbf{Server:} \rev{update assignments} to the lowest-scoring group\;
-   Break if \rev{assignments are unchanged}\;
-  }
-  Discard this start if any final group has fewer than \rev{$M_{\min}$} vehicles\;
-  If \rev{assignments changed at} the \rev{limit}, refit final groups and recompute scores\;
-  \rev{Save the candidate and its score}~\eqref{eq:bic}\;
- }
-}
-\Phase{\rev{Distribute selected models}}
-\textbf{Server:} select the lowest-BIC \rev{valid} candidate \rev{and} send \rev{its} assignments
-\rev{and group coefficients to the} clients\;
-\end{algorithm}
+\subsection{Speed-support forecast rule}\label{sec:guard}
+For vehicle $i$, define the support of its assigned group as
+\begin{equation}
+ \mathcal V_{c_i}=\left[\min_{j:c_j=c_i}v_j,\ \max_{j:c_j=c_i}v_j\right].
+ \label{eq:support}
+\end{equation}
+At query speed $v$, the forecast parameter vector is
+\begin{equation}
+ \widehat{\bs\theta}_i(v)=
+ \begin{cases}
+ \exp(\widehat{\bs z}^{\rm group}_i),&v\in\mathcal V_{c_i},\\
+ \exp(\widehat{\bs z}^{\rm shared}_i),&v\notin\mathcal V_{c_i}.
+ \end{cases}
+ \label{eq:routing}
+\end{equation}
+Both fits belong to the same vehicle. A single observed group speed supports
+only that speed. Multiple observed speeds support their closed interval.
+The rule uses speed metadata without prediction-error feedback. It tests
+eligibility, not compatibility, forecast uncertainty or safety.
 
-\subsection{\rev{Information exchanged}}
-\focusrev{Clients send $\bs{G}_i\in\R^{L\times L}$ and
-$\bs{H}_i\in\R^{L\times6}$, plus initialization moments and residuals.
-For $L=7$, the symmetric matrix $\bs{G}_i$ has $L(L+1)/2=28$ distinct
-entries, while $\bs{H}_i$ contains $6L=42$ entries. Assignment exchanges $K$ scores
-per client and $K$ models of $6L$ coefficients. Message size is independent
-of trajectory length.
-The total communication depends on the search budget.
-Trajectories remain local, but statistics provide no formal privacy guarantee.}
-\endgroup
+\medskip\noindent\fbox{\begin{minipage}{0.94\columnwidth}
+\small\textbf{Algorithm 1: complete personalized identification}
+\begin{enumerate}
+\item Fit local physical models and the fixed-prior comparator.
+\item Fit SharedPrior once and retain each client's individual vector.
+\item Fit $K=2,\ldots,6$ with the three frozen restarts using
+\eqref{eq:client-update}--\eqref{eq:center}.
+\item Retain the lowest converged objective at each count. Mark an
+incomplete curve unavailable.
+\item Apply \eqref{eq:envelope}--\eqref{eq:conservative-elbow} and freeze
+the selected fits, labels and group speed intervals.
+\item Predict using \eqref{eq:routing}. Evaluate only after selection is fixed.
+\end{enumerate}
+\end{minipage}}\medskip
 
-\begingroup
-\section{Benchmark and Evaluation}
-\focusrev{All methods use the same local OE estimates, isolating the effects
-of sharing and extrapolation.}
-\focusrev{Ten earlier development fleets selected the basis; a separate set
-tuned smoothness. After three OE pilot fleets, the pipeline was fixed for ten
-independent evaluation fleets.
-Numerical definitions and cohort details are given in the accompanying implementation notes.}
+\section{Experimental Setup and Evaluation}\label{sec:experiments}
+\subsection{Heterogeneous fleet and local records}
+Each simulated fleet contains 18 vehicles with six draws from each of the
+Compact, Sport and SUV families. Within each family, two vehicles train at
+each of 13, 21 and 29 m/s. Mass, inertia, geometry, payload and tire-condition
+variation follow a documented adaptation of the CFL-FF population.
+Its small-slip lateral stiffness is mapped to the tanh force slopes in
+\eqref{eq:forces}. This is a new physical-model population rather than a
+replay of the original Pacejka trajectories.
 
-\subsection{Vehicle fleet and local speed coverage}
-The \rev{nonlinear} single-track plant \rev{has} state $\bs{x}=[\beta,r]^\top$,
-with sideslip measured at the center of mass, \rev{and steering input $u$}.
-At fixed longitudinal speed $v$, its dynamics are
-\begin{align}
- \dot\beta&=(F_f+F_r)/(mv)-r,\\
- \dot r&=(l_fF_f-l_rF_r)/I_z,\\
- F_a&=\mu F_{za}\tanh(C_a\alpha_a/(\mu F_{za})),\quad a\in\{f,r\}.
-\end{align}
-Here $m$ is mass, $I_z$ is yaw inertia, and $l_f,l_r$ are the distances
-from the center of mass to the front/rear axles. For axle $a$, $F_a$,
-$F_{za}$, $C_a$, and $\alpha_a$ denote lateral force, normal load,
-cornering stiffness, and slip angle, with
-$\alpha_f=u-\beta-l_fr/v$, $\alpha_r=-\beta+l_rr/v$,
-$F_{zf}=mg l_r/(l_f+l_r)$, and $F_{zr}=mg l_f/(l_f+l_r)$.
-Gravity is $g=9.81$ m/s$^2$ and friction coefficient $\mu=0.9$.
-Angles are in radians and \rev{yaw rate} in rad/s.
+True friction is common at $\mu=0.9$. True front and rear relaxation lengths
+are common at 0.4 and 0.7 m. The fitted six-coordinate vector still allows
+these quantities to vary. Thus the benchmark's heterogeneity does not span
+all six fitted coordinates. Geometry is known to the estimator and no
+estimation error is imposed on the applied steering or longitudinal speed.
 
-Each fleet contains 30 vehicles, ten from each parameter center in
-Table~\ref{tab:centers}. Mass and inertia have independent uniform scatter
-of $\pm2.5\%$, axle stiffnesses $\pm5\%$, and geometry is fixed.
-\rev{The target interval is} $\mathcal V=[10,30]$ m/s. \rev{Local speed} blocks
-$\{10,12,14\}$, $\{16,18,20\}$, $\{22,24,26\}$, and $\{28,30\}$ m/s
-are randomly assigned to eight, eight, seven, and seven \rev{vehicles,
-without using family} labels. \rev{Thus 23 vehicles observe three speeds and
-seven observe two, giving $23\cdot3+7\cdot2=83$} vehicle--speed datasets \rev{per fleet}.
+A client supplies a 12-s steering/yaw record sampled at $T_s=0.01$ s.
+Fourth-order Runge--Kutta integration uses a 0.001-s internal step and
+zero-order-held steering. The training probe combines 0.35, 0.70 and 1.20 Hz
+components with a one-second taper and a peak of $0.35^\circ$.
+Independent Gaussian yaw noise has standard deviation $0.03^\circ$/s.
+Forecast probes have different frequencies and phases. Operating checks use
+$|\beta|\leq5^\circ$, $|a_y|\leq6$ m/s$^2$ and steering-rate magnitude
+at most $30^\circ$/s. These are execution checks on the prescribed maneuvers.
+
+The nominal center is the geometric mean of 6000 independent population-design
+draws with 2000 per family. It uses no evaluation vehicle fits. Its relaxation
+coordinates equal the common true lengths. This gives \NominalPrior{} a
+strong engineering reference. A gain over \LocalOE{} is consequently
+insufficient to establish the value of learned sharing.
+Full population, input, bound and solver settings are provided in the
+companion implementation notes.
+
+\subsection{Evidence cohorts and numerical eligibility}\label{sec:cohorts}
+Table~\ref{tab:cohorts} separates development from confirmation. The
+fixed-count primary cohort was reserved after speed-support routing was
+specified. Its intended experiment also included a condition with every
+vehicle training at 13 m/s. Two fleets lacked an eligible learned-group
+restart in that condition. A primary-only recovery was specified after this
+training failure and before test evaluation. It retained every primary
+fleet, original models, routing, endpoint and decision thresholds. The
+primary result is therefore available, while the original full paired
+confirmation remains incomplete. It cannot establish the separate
+complementary-speed coverage endpoint.
 
 \begin{table}[t]
-\color{black}
-\centering
-\caption{Vehicle parameter centers used to generate the fleet. All clients have
-$l_f=1.2$ m and $l_r=1.6$ m.}
-\label{tab:centers}
-\begin{tabular}{lrrrr}
+\caption{Evidence cohorts and their roles}
+\label{tab:cohorts}\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{.28\columnwidth}p{.24\columnwidth}p{.39\columnwidth}@{}}
 \toprule
-Center & $m$ [kg] & $I_z$ [kg m$^2$] & $C_f$ & $C_r$\\
+Role & Fleet seeds & Current evidence \\
 \midrule
-Nominal & 1500 & 2500 & 80000 & 80000\\
-Heavy & 1725 & 3000 & 84000 & 80000\\
-Handling & 1425 & 2250 & 72000 & 88000\\
+Count development & 2301--2303 & Three opened fleets; $K=1$--6 \\
+Earlier confirmation & 2401--2410 & Raw groups missed the full criteria; guard replay was post hoc \\
+Fixed-count primary & 2501--2510 & Ten fresh fleets; supplied $K=3$; paired coverage endpoint unavailable \\
+Adaptive confirmation & Not run & Complete count-selection and routing pipeline \\
 \bottomrule
 \end{tabular}
-\par\smallskip
-\footnotesize Stiffnesses in N/rad.
 \end{table}
+
+The earlier unguarded confirmation is retained in the protocol history. Its
+mean gain over SharedPrior was 9.91\% with an interval crossing zero.
+Its post-hoc safeguard replay was used for development and is not treated
+as independent confirmation. The later count study reuses the three opened
+fleets and does not add fresh fleets.
+
+All eligible fixed-count primary comparison fits pass the recorded numerical
+checks. Restart failures remain visible. For count development, 48 grouped
+attempts converge, comprising 36 new fits and 12 reused fits. Its numerical
+snapshots and scalar checks pass. At this draft checkpoint, the execution
+archive still lacks 36 client-update journals whose expected hashes are
+preserved. The missing journals are a reproducibility item and are not
+reconstructed by rerunning fits.
+
+\subsection{Comparison methods}
+Table~\ref{tab:methods} defines the information and personalization available
+to each comparator. Every learned-prior method uses the same local physical
+loss, parameter bounds and penalty weights. Oracle family is a privileged
+partition reference rather than an optimal error bound. Mixed groups contain
+three groups of six clients with two members per family and two per training
+speed. Their construction is stratified and is not a label-free method.
+Learned groups can have different sizes and speed support.
+
+\begin{table}[t]
+\caption{Comparison methods and information used}
+\label{tab:methods}\centering\footnotesize
+\begin{tabular}{@{}p{.34\columnwidth}p{.58\columnwidth}@{}}
+\toprule
+Method & Sharing or prior information \\
+\midrule
+Local OE & Own measured record; no penalty \\
+Nominal prior & Own record and fixed population-design center \\
+Shared prior & One fleet-learned center; individual vehicle parameters \\
+Learned groups, raw & Several learned centers and assignments; individual parameters \\
+Learned groups, guarded & Same fits with the speed-support rule \\
+Mixed groups & Three stratified mixed centers; individual parameters \\
+Oracle family & Three centers with known family membership \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The fixed-count primary benchmark supplies $K=3$. Development separately
+compares all counts and the automatic choice. A future mixed-partition
+control for an adaptive method must match its selected count before a gain
+can be attributed specifically to membership rather than the number of
+centers. Matching group sizes and speed composition would further strengthen
+that comparison. NominalPrior and SharedPrior remain the principal controls.
+
+\subsection{Prediction metric and paired comparison}
+Each vehicle is tested at its two locally unseen anchor speeds using slow
+and broadband steering probes. Its four primary cases use clean simulated
+yaw as the reference. For vehicle $i$ and case $q$, let
+\begin{equation}
+ e_{i,q}=\sqrt{\frac{1}{N+1}\sum_{k=0}^{N}
+ [\widehat r_{i,q,k}-r^{\rm ref}_{i,q,k}]^2}.
+ \label{eq:rmse}
+\end{equation}
+Errors are converted from rad/s to deg/s. We first average the four case
+RMSEs for each vehicle, then average the 18 vehicle means within each fleet.
+The headline is the mean of fleet means. It is not the RMSE of one
+concatenated fleet trajectory. The primary cohort contains 180 vehicle
+means and 720 cases per method.
+
+Fleets are the replication units. For a baseline, its fleet error minus the
+guarded method's fleet error defines a paired difference. We report its mean
+and a percentile 95\% interval from 10000 paired fleet-bootstrap resamples.
+Positive values favor the guarded method. The frozen primary conditions
+require at least a 5\% pooled gain over each of NominalPrior and SharedPrior,
+at least eight fleet wins against each, positive paired interval lower
+bounds and valid numerical/operating checks. The two intervals are marginal
+95\% intervals. They are not a simultaneous familywise guarantee.
+The three-fleet count results are descriptive development evidence.
+
+\section{Prediction Results and Analysis}\label{sec:results}
+\subsection{Complete adaptive-K pipeline: confirmation pending}\label{sec:adaptive-pending}
+The complete pipeline in Algorithm~1 has not yet been evaluated on a fresh
+confirmation cohort. No primary adaptive-K effect estimate is reported.
+The fixed-count result below supports its tested configuration. The count
+study then assesses whether automatic selection retains the development
+benefit. These two cohorts are not pooled.
+
+\subsection{Fixed-count heterogeneous benchmark}\label{sec:fixed-results}
+Table~\ref{tab:primary} reports the ten-fleet primary endpoint with $K=3$.
+Guarded learned groups achieve \CTGuardMean{} deg/s against
+\CTSharedMean{} deg/s for SharedPrior and \CTNominalMean{} deg/s for
+NominalPrior. The relative reductions are \CTGainShared\% and
+\CTGainNominal\%. Each comparison improves in nine of ten fleets.
+The mean absolute reductions are \CTAbsShared{} and \CTAbsNominal{}
+deg/s. Their paired 95\% intervals are
+$[\CTCISharedLow,\CTCISharedHigh]$ and
+$[\CTCINominalLow,\CTCINominalHigh]$ deg/s.
+Figure~\ref{fig:fleets} shows the paired fleet differences. Both primary
+comparisons satisfy the frozen practical conditions for this recovered
+primary endpoint.
+
+\begin{table}[t]
+\caption{Fixed-$K=3$ primary benchmark: ten fleets. Gain denotes the guarded
+method's reduction relative to the row comparator. Wins count fleets with
+strict improvement. The oracle row is a privileged reference.}
+\label{tab:primary}\centering\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Method & RMSE (deg/s) & Gain (\%) & Wins \\
+\midrule
+\CTPrimaryRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/ct_fixed_k_fleet_differences.pdf}
+\caption{Paired primary forecast differences for the fixed-$K=3$ cohort.
+Each point is one 18-vehicle fleet mean. Bottom markers show the mean paired
+difference with its 95\% fleet-bootstrap interval. Positive values indicate
+lower error for guarded groups.}
+\label{fig:fleets}
+\end{figure}
+
+The result establishes an average advantage over both a fixed engineering
+center and one center learned by FL. It does not establish that every
+vehicle benefits. Raw learned groups improve the pooled mean over
+SharedPrior by 10.78\% with eight fleet wins, but their paired interval
+crosses zero. The guard adds \CTGainGuard\% relative to the raw groups.
+That direct increment also has an interval crossing zero:
+$[\CTCIGuardLow,\CTCIGuardHigh]$ deg/s. Only two fleet means improve,
+one worsens and seven are unchanged. The primary benefit of the complete
+fixed-count configuration therefore does not imply a separately confirmed
+safeguard benefit.
+
+\subsection{Count selection and sensitivity in development}\label{sec:k-results}
+The training-only selector chooses three originating and active centers on
+all three development fleets. All nine leave-one-restart-out choices also
+select three. Automatic raw and guarded forecasts equal the existing
+fixed-$K=3$ forecasts. Their mean error is \CTDevMean{} deg/s, which is
+\CTDevGain\% below SharedPrior. This larger percentage must not be read as
+an improvement from count selection: it uses a different cohort and selects
+the same already available $K=3$ fit.
+
+Figure~\ref{fig:k} separates the training decision from the subsequent
+forecast evaluation. Guarded counts two through six improve every
+development fleet mean relative to SharedPrior. Their pooled gains range
+from 19.5\% to 31.8\%. Thus the observed development benefit is not restricted
+to supplying exactly three groups. Increasing the count continues to reduce
+training loss without improving the overall prediction mean. The training
+objective reductions from three to six centers are only 0.06--0.18\%.
+Guarded prediction error at counts four, five and six is respectively
+1.34\%, 10.32\% and 17.95\% above the three-center mean.
 
 \begin{figure*}[t]
-
-\centering
-\subfloat[Development-only basis validation\label{fig:basis-validation}]{%
-\includegraphics[width=.43\textwidth]{paper_basis_validation_panel.pdf}}\hfill
-\subfloat[Scheduling information ($L=7$)\label{fig:scheduling-information}]{%
-\includegraphics[width=.43\textwidth]{paper_oe_scheduling_information_panel.pdf}}
-\caption{{Scheduling representation and information coverage.
-(a) Earlier blocked-speed matrix error across ten development fleets;
-error bars denote one standard error. Rings mark the selected orders,
-and the dotted line is the 0.01\% practical selection floor.
-(b) Filled cells mark observed grid speeds. The 30 \rev{learned} groups have
-two coverage patterns, both with rank seven. The brown row is a secondary
-clean-state group in \rev{evaluation} fleet 5 with rank six. Full rank does
-not remove within-group mismatch or guarantee extrapolation accuracy.}}
-\label{fig:basis-information}
+\centering\includegraphics[width=\textwidth]{figures/ct_k_development.pdf}
+\caption{Three-fleet development study. (a) The normalized at-most-$K$
+training objective and endpoint chord. Stars mark the training-only choices.
+(b) Mean primary yaw error scored after selection. The automatic rule selects
+$K=3$ in all fleets. These are descriptive development means without fresh
+confirmation or a claimed optimal-count guarantee.}
+\label{fig:k}
 \end{figure*}
 
-\subsection{\rev{Identification trajectories} and local \rev{estimation}}
-\label{sec:calibration}
-\rev{At each} observed speed, a 44-s maneuver \rev{starts} at $\beta=r=0$.
-\rev{One nominal} LTI model, linearized at straight driving and 20 m/s \rev{using
-the Nominal parameter center}, supplies \rev{an} LQI \rev{controller} for all vehicles
-and speeds. The \rev{state--integral} weights\focusrev{, fixed before the OE pilot, are}
-$\bs{Q}=\operatorname{diag}(25,50,1000)$ and \rev{the} steering \rev{weight is}
-$R_u=0.15$. \rev{The integral of} measured yaw-rate error is \rev{bounded by}
-$\pm0.6$ rad with conditional anti-windup. \rev{Steering} is limited to
-$\pm12^\circ$ and $30^\circ$/s.
+Restart omission checks initialization sensitivity, not stability under new
+records or fleets. The elbow also depends on its range. A retrospective cap
+of four yields two centers in every fleet. A cap of five yields three,
+three and two, while the frozen cap of six yields three throughout.
+In fleet 2303, the normalized gap advantage of three over two is only 0.0021.
+The per-fleet predictive optima are two, three and four centers.
+Those optima are test diagnostics and do not replace the training selections.
+The selector does not establish recovery of a true physical family count.
 
-\rev{During 0--4 s, the} yaw-rate reference \rev{increases smoothly from zero} to
-$v\kappa_0$, \rev{where} $\kappa_0=0.005$ m$^{-1}$ \rev{is the target curvature.
-The reference remains constant until 24 s, allowing the vehicle to approach
-steady cornering. Only the final} 20 s \rev{are used} for \rev{identification.
-In this segment, with local time $\tau=t-24$ s, the reference} is
-\begingroup\color{revisiongreen}
-\begin{equation}
- r^{\rm ref}(\tau)=v\kappa_0+\frac{a_{\rm exc}}{v}h(\tau),
- \qquad a_{\rm exc}=0.3~\mathrm{m/s^2}.
- \label{eq:acquisition-reference}
-\end{equation}
-\endgroup
-The unit-peak waveform $h$ sums sinusoids at 0.2, 0.5, 0.9, and 1.4 Hz
-with \rev{reproducibly randomized} phases. \rev{Two-second} sine-squared tapers \rev{switch
-the variation smoothly on and off.} \revred{A separate maneuver with a 0.15--1.2 Hz
-chirp supports local-model diagnostics and trajectory checks without entering
-model estimation or selection}.
-\rev{The LQI controller computes steering
-from the reference} and \rev{measured states; sideslip follows} the \rev{vehicle dynamics}.
+\subsection{Individual transfer and support limitations}\label{sec:transfer}
+Figure~\ref{fig:transfer} exposes individual fixed-count outcomes. The
+Compact-family mean is 11.68\% worse than SharedPrior despite the positive
+fleet-average result. In fleet 2510, one Compact vehicle has guarded error
+0.095323 deg/s against 0.015915 deg/s for its own SharedPrior fit, a ratio
+of 5.99. Its assigned group spans all three training speeds. The guard
+therefore does not act. Adequate speed support cannot certify compatible
+parameter transfer.
 
-\revred{The 20-s identification segment provides} 2001 state \rev{measurements}
-and 2000 applied inputs \revred{at $T_s=0.01$ s, giving $N_i(v)=2000$}.
-Measurement noise is independent zero-mean Gaussian across samples and
-components, with standard deviations $0.01^\circ$ for \rev{sideslip} and
-$0.03^\circ$/s for \rev{yaw rate. Both feedback and OE use} these noisy \rev{state
-measurements}. OE uses the known applied steering, without input measurement
-noise. \rev{RK4} integrates the \rev{nonlinear dynamics} with steering held within each step.
-OE \rev{minimizes~\eqref{eq:local} using four initializations} and \rev{selects} the
-converged solution with the lowest training loss.
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/ct_vehicle_transfer.pdf}
+\caption{Individual primary mean errors in the ten-fleet fixed-count
+benchmark. Each point is one vehicle averaged over its four primary cases.
+The diagonal denotes equality. Family colors are retrospective diagnostics
+and do not enter learned grouping. The adverse Compact vehicle remains
+visible. Vehicles are nested within fleets.}
+\label{fig:transfer}
+\end{figure}
 
-\revred{Both maneuvers must satisfy steering bounds, $|\beta|\leq5^\circ$, and
-$|a_y|\leq6$ m/s$^2$, where $a_y=(F_f+F_r)/m=v(\dot\beta+r)$ at fixed speed.
-Yaw-rate error and state drift must indicate steady cornering during the final
-2 s before identification. Limiter activation is allowed because applied steering
-is recorded. Failed fits or checks invalidate the fleet condition without removing
-or replacing individual vehicles.}
+The fixed-count guard changes only 16 of 720 primary cases across six clients
+in three fleets. Three affected client means improve and three worsen.
+The development automatic $K=3$ solutions use no primary fallback, so that
+study provides no separate validation of the support rule. Higher counts
+create smaller groups and more fallbacks. At counts four, five and six,
+26, 40 and 52 of 216 development cases fall back to SharedPrior.
 
-\subsection{LPV representation and comparison methods}
-\label{sec:baselines}
-The common basis \rev{combines inverse-speed terms from the bicycle model with
-polynomial terms that allow additional variation around cornering}:
-\begin{equation}
- \bs{b}(v)=[1,v^{-1},v^{-2},z,z^2,z^3,z^4]^\top,
- \quad z=(v-20)/10.
- \label{eq:basis}
-\end{equation}
-\rev{A fixed QR transformation} on \rev{a dense speed grid defines the normalized
-basis $\bs{\phi}(v)$, improving} conditioning without changing \rev{its} span.
-Earlier blocked-speed validation \rev{on development} reference matrices selected
-\rev{these seven functions} for cornering and $[1,v^{-1},v^{-2}]$ for straight
-driving (Fig.~\ref{fig:basis-information}(a)).
+Outside fleet coverage at 9 and 33 m/s, routing always uses SharedPrior.
+Its pooled error is 5.44\% higher than the raw grouped forecast in the
+fixed-count cohort. The principal benefit is therefore bounded to the
+specified locally unseen anchor-speed endpoint. Other query speeds are
+diagnostics rather than evidence for a universal extrapolation improvement.
 
-\rev{The comparisons test three alternatives to selective sharing}.
-\RestrictedLocal{} \rev{asks whether} a \rev{simpler speed dependence suffices:
-it fits} the three straight-driving functions to each \rev{vehicle's own estimates}
-with ridge $10^{-8}$. \GlobalModel{} \rev{tests whether sharing} all \rev{observations
-is sufficient, fitting one seven-function model to the complete fleet}.
-\SmoothLocal{} tests whether smoothness \rev{can replace collaboration},
-using the \rev{same seven-function basis but only the recipient's own observations}:
-\begingroup\color{revisiongreen}
-\begin{equation}
- \begin{aligned}
- \widehat{\bs{\Theta}}_i^{\rm S}=\arg\min_{\bs{\Theta}}\Bigl\{&
- \frac{\|\bs{Y}_i-\bs{\Phi}_i\bs{\Theta}\|_F^2}{n_i}\\
- &+\alpha\|\bs{Q}_2\bs{\Theta}\|_F^2+
- \eta\|\bs{\Theta}\|_F^2\Bigr\}.
- \end{aligned}
- \label{eq:smooth-local}
-\end{equation}
-\endgroup
-Here \rev{$\bs{Q}_2$ implements} the \rev{integrated squared second derivative} of
-\rev{the matrix functions with respect to normalized speed $z$.
-It penalizes curvature while leaving affine functions unpenalized};
-$\eta=10^{-16}$ is numerical ridge. \focusrev{Earlier development under the
-previous data-collection protocol selected $\alpha=10^6$ as} the largest penalty within one standard error of the best
-mean \rev{unobserved-speed error. All seven tested values
-$\{10^{-6},10^{-4},10^{-2},1,10^2,10^4,10^6\}$ are also evaluated in a
-sensitivity analysis, without changing the primary setting}.
+\section{Discussion}\label{sec:discussion}
+The results support learned regularization under limited local records.
+They do not show that physical identification at one speed always requires
+peers. Physical structure and the nominal center already provide substantial
+forecast accuracy. The meaningful incremental comparison is against
+NominalPrior and SharedPrior, not only against the noisier unregularized fit.
+SharedPrior is itself FL, so grouping addresses selective sharing within a
+federated identification problem.
 
-\rev{\GroupedFL{} follows Section~III with $K_{\max}=5$, $N_{\rm start}=12$,
-$T_{\max}=30$, $M_{\min}=5$, and $\rho=10^{-8}+10^{-12}$.
-These} fixed \rev{search budgets allow multiple initializations and early stopping
-at unchanged assignments}.
+Neither physical family recovery nor a known number of families is required
+by the prediction objective. Nevertheless, all present fleets contain the
+same three generating families. The development selector's repeated choice
+of three does not demonstrate adaptation to different population structures.
+Fresh fleets can confirm its forecast performance for this population.
+A separate variable-composition study would be required for a broader
+count-adaptation claim.
 
-\begin{figure*}[t]
+The speed-support rule has a narrow interpretation. It rejects group use
+outside observed group intervals. It cannot detect a misleading prior inside
+those intervals and has mixed effects in the direct comparison. Likewise,
+the unavailable paired speed condition prevents attributing the primary
+gain principally to complementary-speed coverage. Parameter sensitivity,
+noise and transfer bias also influence these forecasts.
 
-\centering
-\subfloat[Local grid: 10, 12, 14 m/s\label{fig:coverage-a}]{%
-\includegraphics[width=.42\textwidth]{paper_oe_coverage_10_12_14_panel.pdf}}\hfill
-\subfloat[Local grid: 16, 18, 20 m/s\label{fig:coverage-b}]{%
-\includegraphics[width=.42\textwidth]{paper_oe_coverage_16_18_20_panel.pdf}}\par
-\subfloat[Local grid: 22, 24, 26 m/s\label{fig:coverage-c}]{%
-\includegraphics[width=.42\textwidth]{paper_oe_coverage_22_24_26_panel.pdf}}\hfill
-\subfloat[Local grid: 28, 30 m/s\label{fig:coverage-d}]{%
-\includegraphics[width=.42\textwidth]{paper_oe_coverage_28_30_panel.pdf}}
-\caption{{\rev{Matrix} error \rev{across the target speed range, grouped} by \rev{locally observed} speed block.
-Light shading marks each observed block; short green marks identify its
-observed grid speeds. Curves average clients within block and fleet,
-then across ten fleets; bands are pointwise 95\% fleet-bootstrap intervals
-from 20,000 draws, used descriptively.
-\SmoothLocal{} uses the curvature penalty \rev{selected before evaluation}. These bands are distinct
-from the adjusted paired intervals for the primary endpoint.}}
-\label{fig:coverage}
-\end{figure*}
+The absolute fixed-count gain over SharedPrior is \CTAbsShared{} deg/s
+under the prescribed excitation. Its practical value for controller design
+has not been measured. The present physical-prior pipeline has no closed-loop
+control evaluation or stability guarantee. Results obtained with a different
+coefficient-map estimator are not evidence for this estimator.
 
-\subsection{Evaluation metrics and statistical \rev{comparisons}}
-Reference \rev{matrices are obtained} from \rev{the known nonlinear simulation model.
-At each speed, we find steady cornering with yaw rate} $r_i^\star=v\kappa_0$,
-\rev{linearize the dynamics with respect to state and steering, and discretize
-the resulting matrices} at $T_s$ \rev{using a zero-order hold. Their entries form
-$\bs{m}_i^\star(v)$ in the same order as the estimates}.
-True \rev{recipient} parameters \rev{are used for simulation and} evaluation \rev{only},
-not \rev{for OE identification, grouping, or} the \rev{nominal data-collection} controller.
+Finally, the plant and estimator share the tanh relaxation structure.
+Geometry, steering, speed and the settled initial state are known. Friction
+and relaxation lengths are common in the generating population, and the
+small steering probe weakly excites friction. Prediction accuracy does not
+establish recovery of all fitted parameters. The evaluation covers
+participating simulated clients rather than an unseen-client model library
+or a measured fleet. Related-work positioning currently establishes the
+formulation's connection to personalized and clustered learning; matched
+comparisons with alternative federated algorithms remain open.
 
-On $\mathcal V_{\rm grid}=\{10,12,\ldots,30\}$ m/s, define relative
-matrix error and \rev{mean} unobserved-speed \rev{error for} fleet \rev{$s$} as
-\begingroup\color{revisiongreen}
-\begin{equation}
- \begin{aligned}
- e_i(v)&=\frac{\|\widehat{\bs{m}}_i(v)-\bs{m}_i^\star(v)\|_2}
-                    {\|\bs{m}_i^\star(v)\|_2},\\
- E_s^{\rm U}&=\frac1M\sum_{i=1}^M\frac1{|\mathcal U_i|}
-                    \sum_{v\in\mathcal U_i}e_i(v),
- \end{aligned}
- \label{eq:error}
-\end{equation}
-\endgroup
-where $\mathcal U_i=\mathcal V_{\rm grid}\setminus\mathcal V_i$ and $M=30$.
-Speeds are averaged within \rev{vehicles, vehicles} equally within fleets, and
-fleets equally across the experiment. Observed-speed and full-grid errors
-\rev{use} $\mathcal V_i$ and $\mathcal V_{\rm grid}$ \rev{instead}.
-Separate $\bs{A}$, $\bs{B}$, and entrywise errors \rev{test} whether gains extend
-beyond the combined, state-unit-dependent metric.
+\section{Conclusion}\label{sec:conclusion}
+We formulated personalized federated identification of nonlinear
+continuous-time vehicle dynamics from short local yaw records. Individual
+physical models are regularized toward learned group centers. A training-only
+rule selects the number of centers and a speed-support rule chooses between
+grouped and unclustered personalized forecasts. In the ten-fleet fixed-count
+benchmark, the guarded method reduces mean locally unseen-speed yaw error by
+\CTGainShared\% against one learned shared prior and \CTGainNominal\%
+against a strong fixed nominal prior. The count selector retains the
+three-center result on the three development fleets. Fresh confirmation of
+the complete adaptive method remains pending. Harmful individual transfer
+and the limited effect of speed support identify recipient compatibility
+as an unresolved problem for subsequent validation.
 
-For each primary baseline \rev{$b\in\{\text{\SmoothLocal{}},\text{\GlobalModel{}}\}$,
-use} the paired \rev{fleet} difference
-\rev{$\Delta_s^{(b)}=100(E_s^{{\rm U},b}-E_s^{{\rm U},{\rm GF}})$}
-in percentage points. \revred{Here, $\mathrm{GF}$ denotes \GroupedFL{}.}
-Two Bonferroni-adjusted 97.5\% two-sided \rev{paired}-$t$
-intervals \rev{provide at least 95}\% simultaneous \rev{coverage} under the paired-$t$
-assumptions. \rev{Fleets are the independent} sampling units. \rev{Improvement} requires both lower
-bounds above zero. \rev{Mean paired percentage} gains are reported descriptively.
-
-\begin{figure*}[t]
-
-\centering
-\subfloat[Paired primary results\label{fig:paired-fleet}]{%
-\includegraphics[width=.43\textwidth]{paper_oe_paired_fleet_panel.pdf}}\hfill
-\subfloat[Client tradeoff (descriptive)\label{fig:client-tradeoff}]{%
-\includegraphics[width=.43\textwidth]{paper_oe_client_tradeoff_panel.pdf}}
-\caption{{\rev{Identification} gains \rev{across evaluation fleets} and \rev{individual vehicles}.
-(a) Paired unobserved-speed errors; connectors join methods within each
-independent fleet. (b) Empirical cumulative distributions of client mean
-unobserved-speed error changes (\rev{\GroupedFL{}} minus baseline) in percentage
-points. Negative values indicate improvement. Client comparisons are
-descriptive; the 300 clients are nested within ten fleets.}}
-\label{fig:fleet-client}
-\end{figure*}
-
-\endgroup
-
-% Keep the heading with its opening argument when wide figures float above it.
-\Needspace{6\baselineskip}
-\section{Identification Results}
-\begingroup
-\rev{We first assess the local estimates and available speed information.
-We then compare prediction at unobserved speeds and examine the learned groups.
-Sensitivity checks test} the local prior and error metric.
-\rev{Finally, coverage failures identify limits of sharing}.
-
-\subsection{Local \rev{estimates} and complementary \rev{speed observations}}
-All \rev{$10\cdot83=830$ vehicle--speed} OE fits \rev{converge}, and all \rev{identification
-maneuvers} satisfy the \rev{trajectory} and settling checks.
-Local matrix error has median \OELocalMedian\% and 95th percentile
-\OELocalPninetyfive\%. The steering \rev{limits introduced in
-Section~\ref{sec:calibration} are} active during \OELimiterPercent\% of
-validation samples on average. \focusrev{OE uses identification data only,
-with the recorded applied steering.}
-\revred{A separate centralized solve with the same group assignments checks the
-federated regression against a tolerance of $10^{-8}$. The two calculations agree}
-within $\OECoefficientDelta$ in coefficients and $\OEPredictionDelta$ in predictions.
-
-Accurate \rev{fixed-speed estimates} do not resolve missing speed \rev{dependence.
-The four} local blocks have \rev{scheduling} ranks three, three, three, and two,
-whereas their union has rank seven. Figure~\ref{fig:basis-information}(\rev{a)
-shows the development comparison used to select} the basis.
-\rev{Figure~\ref{fig:basis-information}(b) contrasts local speed observations with
-full-rank learned groups and a deficient group from a secondary diagnostic}.
-
-\subsection{\rev{Identification accuracy at unobserved speeds}}
-Table~\ref{tab:id} \rev{summarizes the ten independent evaluation fleets.
-\GroupedFL{} reduces} mean unobserved-speed error to \OEFederatedUnseen\%,
-compared with \OESmoothLocalUnseen\% for \SmoothLocal{} and
-\OEGlobalUnseen\% for \GlobalModel{}.
-The paired reductions are \OESmoothLocalDifference~percentage points against
-\rev{\SmoothLocal{}}, with adjusted interval
-$[\OESmoothLocalLow,\OESmoothLocalHigh]$, and
-\OEGlobalDifference~points against \GlobalModel{}, \rev{with interval}
-$[\OEGlobalLow,\OEGlobalHigh]$. Both \rev{intervals exclude zero.
-Mean} paired percentage gains are \OESmoothLocalGain\% and \OEGlobalGain\%, \rev{respectively}.
-
-\begin{table}[t]
-\color{black}
-\color{black}
-\centering
-\caption{{\rev{Mean} relative matrix error [\%] across ten
-independent \rev{evaluation} fleets. \rev{Error} at locally unobserved speeds is the primary endpoint.}}
-\label{tab:id}
-\begin{tabular}{lrrr}
-\toprule
-Method & Full grid & Observed & Unobserved\\
-\midrule
-\RestrictedLocal{} & \OERestrictedLocalFull & \OERestrictedLocalSeen & \OERestrictedLocalUnseen\\
-\SmoothLocal{} & \OESmoothLocalFull & \OESmoothLocalSeen & \OESmoothLocalUnseen\\
-\GlobalModel{} & \OEGlobalFull & \OEGlobalSeen & \OEGlobalUnseen\\
-\rev{\GroupedFL{}} & \OEFederatedFull & \OEFederatedSeen & \OEFederatedUnseen\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\rev{Figure~\ref{fig:coverage} groups vehicles by their locally observed speed
-block. Shading marks that block, and the curves show matrix error across
-the target speed grid}. Local methods fit observed speeds more closely,
-\rev{whereas \GroupedFL{}} improves \rev{predictions} outside those blocks.
-Figure~\ref{fig:fleet-client}(a) shows \rev{gains over} both primary baselines in
-every fleet. Benefits \rev{vary among vehicles}: \OEGlobalBetter/300 improve
-over \GlobalModel{} and \OESmoothLocalBetter/300 over \SmoothLocal{},
-\rev{while} \OEGlobalWorse\ and \OESmoothLocalWorse\ \rev{worsen}, respectively.
-\rev{Panel}~(b) shows these descriptive \rev{recipient-level differences}.
-
-\subsection{What the learned groups capture}
-\rev{All ten evaluation fleets select $K=3$}. The \rev{resulting} 30 group designs
-have rank seven \rev{and} condition numbers \OEGroupConditionMin--\OEGroupConditionMax\
-in the \rev{common normalized} basis. Twenty-nine groups \rev{include observations
-at} all eleven grid speeds. The remaining group lacks observations at
-22--26 m/s but has \rev{data} on both sides, \rev{with} mean unobserved-speed error
-\OEPartialGroupUnseen\%. \rev{Thus} full scheduling rank \rev{can emerge} without
-\rev{observing} every grid point; \rev{the grouping procedure did not enforce this} coverage.
-
-\rev{Physical family} labels, inspected only \rev{after identification}, give adjusted
-Rand indices from \OEFamilyARIMin\ to 1. \rev{The groups match the physical
-families} in \OEExactFamilies\ of ten fleets. \rev{Other} partitions mix families,
-\rev{so improved prediction does not require exact} recovery of the generating classes.
-
-\subsection{Sensitivity to local \rev{regularization} and error metric}
-\rev{We test whether the advantage depends on an unfavorable local smoothness
-penalty or on the combined matrix metric.
-\GroupedFL{}} improves every fleet--penalty comparison across the seven
-prespecified \rev{strengths} (70/70). \rev{Selecting the} best penalty \rev{retrospectively
-on the evaluation fleets} gives \rev{$\alpha=10^{-2}$ and reduces \SmoothLocal{}
-error from \OESmoothLocalUnseen}\% \rev{to} \OEBestSmoothError\%.
-\rev{\GroupedFL{} remains at \OEFederatedUnseen}\%, with mean paired gain
-\OEBestSmoothGain\%. This sensitivity check \rev{does not replace} the
-\rev{independently evaluated primary baseline setting}.
-
-\begin{table}[t]
-\color{black}
-\color{black}
-\centering
-\caption{{\rev{Matrix-component errors and frozen-speed stability}. $\bs{A}$ and $\bs{B}$ columns are mean relative
-errors [\%] at unobserved speeds. The last column counts matrices with
-spectral radius at least one over all 3300 client--grid pairs.}}
-\label{tab:oe-components}
-\begin{tabular}{lrrr}
-\toprule
-Method & $\bs{A}$ error & $\bs{B}$ error & Unstable\\
-\midrule
-\RestrictedLocal{} & \OERestrictedLocalA & \OERestrictedLocalB & \OERestrictedLocalUnstable\\
-\SmoothLocal{} & \OESmoothLocalA & \OESmoothLocalB & \OESmoothLocalUnstable\\
-\GlobalModel{} & \OEGlobalA & \OEGlobalB & \OEGlobalUnstable\\
-\rev{\GroupedFL{}} & \OEFederatedA & \OEFederatedB & \OEFederatedUnstable\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Errors fall for both $\bs{A}$ and $\bs{B}$ (Table~\ref{tab:oe-components})
-and, in aggregate absolute terms, for each \rev{of the six entries} against both
-primary baselines. \revred{Stability was assessed after identification rather than
-imposed during estimation.} All \rev{\GroupedFL{}} frozen-speed \rev{state} matrices have
-spectral radius below one, with maximum \OEMaximumRho.
-Closed-loop \rev{tracking} is evaluated separately in Section~VI.
-
-\subsection{\rev{When group coverage limits prediction}}
-\rev{Accurate} local \rev{estimates need} not \rev{produce informative groups}.
-\revred{To test this, clean-state OLS uses exact simulator states and applied inputs
-from the same noisy-feedback trajectories, centered using the preceding quiet segment.}
-Clean-state OLS reduces median local matrix error to \OECleanLocalMedian\%,
-yet \rev{in} one fleet \rev{the selected partition contains} a \rev{five-vehicle} group
-\rev{observing} only 10--20 m/s. \rev{Its design} has rank six
-(Fig.~\ref{fig:basis-information}(b)), \rev{and its} unobserved-speed error is
-\OEDeficientGroupUnseen\%, raising the fleet mean to \OECleanFailureUnseen\%.
-Because \rev{both local} targets and assignments change, this \rev{example identifies}
-a coverage failure \rev{rather than} isolating the effect of measurement noise.
-
-\revred{Known-family pooling replaces learned assignments with physical labels to
-test whether family membership ensures useful sharing. It} \rev{also fails} when a physical family lacks observations
-at 10--14 m/s: \rev{two fleets have mean unobserved-speed} errors of
-\OEFamilyWorst\% and \OEFamilySecondWorst\%. \rev{Their group} designs \rev{are} full
-rank but have condition numbers above 3000 \rev{in the same basis.
-These cases explain why} similarity \rev{alone is insufficient: sharing partners
-must also} supply \rev{enough independent}, well-conditioned \rev{speed information}.
-\endgroup
-
-% Queue the two-column tracking figure before its discussion.
-% Caption wording is unchanged; only a redundant sentence was removed.
-\newcommand{\TransientCaptionRevision}[1]{#1}
-\input{figures/oe_transient_figure}
-
-\section{\rev{Closed-Loop Yaw-Rate Tracking with Identified Models}}
-\begingroup
-\rev{We assess whether the identified models support useful controller} design.
-\rev{The same 300 evaluation vehicles now perform} tracking \rev{maneuvers} without
-\rev{further model fitting or controller-weight tuning}. \NominalLTI{} tests
-improvement over the \rev{data-collection} controller, \rev{and} \GlobalModel{} tests
-\rev{the additional benefit of} selective sharing.
-
-\subsection{Common controller design}
-The four identification methods \rev{supply scheduled LQI controllers.
-A} privileged \rev{\ReferenceLPV{} model fits the seven-function basis} to \rev{each
-recipient's} full reference grid. \rev{It provides} a \rev{comparison}, not a performance
-bound. \NominalLTI{} keeps the \rev{original} 20-m/s gain and prefilter.
-\rev{Scheduled methods synthesize gains} at 10, 12, \ldots, 30 m/s.
-
-\focusrev{At each node, synthesis uses the homogeneous design model
-$\bs{x}_{k+1}=\widehat{\bs{A}}\bs{x}_k+\widehat{\bs{B}}u_k$,
-omitting the local OE offsets. Its yaw-error augmentation is}
-\begingroup\color{revisiongreen}
-\begin{equation}
- \bs{A}_{\rm a}=\begin{bmatrix}\widehat{\bs{A}}&\bs{0}\\T_s\bs{c}_r&1\end{bmatrix},
- \quad \bs{B}_{\rm a}=\begin{bmatrix}\widehat{\bs{B}}\\0\end{bmatrix},
- \quad \bs{c}_r=[0,1].
- \label{eq:lqi-augmentation}
-\end{equation}
-\endgroup
-Discrete Riccati synthesis uses the \rev{weights from Section~\ref{sec:calibration}
-and yields $\bs{K}=[\bs{K}_x,k_\xi]\in\R^{1\times3}$ for} state
-$[\beta,r,\xi]^\top$, where $\xi$ integrates yaw-rate error.
-\rev{For zero-integral equilibrium of} the \focusrev{design model at} unit yaw reference, \rev{solve}
-\begingroup\color{revisiongreen}
-\begin{equation}
- (\bs{I}_2-\widehat{\bs{A}})\bs{h}-\widehat{\bs{B}}w=\bs{0},
- \quad \bs{c}_r\bs{h}=1,\quad F=w+\bs{K}_x\bs{h},
- \label{eq:prefilter}
-\end{equation}
-\endgroup
-\rev{with} $\bs{h}\in\R^2$ and \rev{scalar $w$. Then $\bs{x}_{\rm eq}=\bs{h}\bar r$} and \rev{$u_{\rm eq}=w\bar r$
-satisfy} the \focusrev{design model} \rev{and feedback law at constant reference $\bar r$ and $\xi=0$}.
-\focusrev{This is not a trim calculation for the affine OE model or nonlinear plant.}
-Gains $\bs{K}$ and \rev{scalar} prefilters $F$ are linearly interpolated between nodes.
-
-For \rev{yaw-rate} reference $r_k^{\rm ref}$, the \rev{command and candidate integral are}
-\begin{equation}
- \begin{aligned}
- u_k^\circ&=-\bs{K}(v_k)[\beta_k,r_k,\xi_k]^\top+F(v_k)r_k^{\rm ref},\\
- \xi_{k+1}^{\rm cand}&=\operatorname{clip}_{[-0.6,0.6]}
- \{\xi_k+T_s(r_k-r_k^{\rm ref})\}.
- \end{aligned}
- \label{eq:lqi-runtime}
-\end{equation}
-Steering is rate-limited relative to $u_{k-1}$, then amplitude-limited.
-Conditional anti-windup accepts \rev{the integral update} only when the command
-is unsaturated or the increment counteracts limiting.
-\rev{Unlike identification, these control tests use noise-free state feedback
-to isolate} the \rev{consequences of the learned models}.
-
-\subsection{Tracking at \rev{locally} unobserved speeds}
-Separate 12-s runs at $v=13,21,29$ m/s test interpolation between synthesis
-nodes at speeds unobserved locally by every vehicle.
-Each starts at $\bs{x}_0=\bs{0}$, $\xi_0=0$, $u_{-1}=0$, with reference
-\begin{equation}
- r^{\rm ref}(t)=\frac{2.5}{v}\sin^3\!\left(\frac{\pi(t-2)}{4}\right),
- \qquad 2\leq t\leq10,
- \label{eq:transient-reference}
-\end{equation}
-and zero otherwise, \rev{where time is in seconds. Peak} nominal lateral demand
-\rev{is} $2.5$ m/s$^2$. RK4 uses $T_s=0.01$ s with steering held within each step.
-Common bounds are $12^\circ$ steering, $120^\circ$/s steering rate, and
-$6^\circ$ sideslip. \rev{The rate bound is higher than the $30^\circ$}/\rev{s limit
-used for identification. Limiting} and \rev{bound} violations are recorded separately.
-Full-duration yaw RMSE includes finite responses \rev{that violate bounds,
-with equal vehicle} and \rev{fleet weighting}.
-
-\begin{table}[t]
-\color{black}
-\centering
-\caption{Fixed-speed tracking: mean yaw-rate RMSE [deg/s] over ten reused
-fleets. Parentheses count constraint-violating runs out of 300 per speed.
-All finite runs contribute to the means.}
-\label{tab:control}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrr}
-\toprule
-Method & 13 m/s & 21 m/s & 29 m/s\\
-\midrule
-\NominalLTI{} & \OETransientNominalLow\ (\OETransientNominalLowViolations) & \OETransientNominalMid\ (\OETransientNominalMidViolations) & \OETransientNominalHigh\ (\OETransientNominalHighViolations)\\
-\RestrictedLocal{} & \OETransientRestrictedLow\ (\OETransientRestrictedLowViolations) & \OETransientRestrictedMid\ (\OETransientRestrictedMidViolations) & \OETransientRestrictedHigh\ (\OETransientRestrictedHighViolations)\\
-\SmoothLocal{} & \OETransientSmoothLow\ (\OETransientSmoothLowViolations) & \OETransientSmoothMid\ (\OETransientSmoothMidViolations) & \OETransientSmoothHigh\ (\OETransientSmoothHighViolations)\\
-\GlobalModel{} & \OETransientGlobalLow\ (\OETransientGlobalLowViolations) & \OETransientGlobalMid\ (\OETransientGlobalMidViolations) & \OETransientGlobalHigh\ (\OETransientGlobalHighViolations)\\
-\rev{\GroupedFL{}} & \OETransientFedLow\ (\OETransientFedLowViolations) & \OETransientFedMid\ (\OETransientFedMidViolations) & \OETransientFedHigh\ (\OETransientFedHighViolations)\\
-\rev{\ReferenceLPV{}} & \OETransientExactLow\ (\OETransientExactLowViolations) & \OETransientExactMid\ (\OETransientExactMidViolations) & \OETransientExactHigh\ (\OETransientExactHighViolations)\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\NominalLTI{}, \GlobalModel{}, \rev{\GroupedFL{}}, and \rev{\ReferenceLPV{}} satisfy
-the \rev{tested} bounds without \rev{steering} limiting. \rev{Their} actual lateral acceleration
-and steering remain below \OETransientPeakAccelerationBound~m/s$^2$ and
-\OETransientPeakSteeringBound$^\circ$, respectively.
-\rev{\GroupedFL{}} approaches \rev{\ReferenceLPV{}} and improves mean tracking over
-\NominalLTI{} at every speed (Table~\ref{tab:control}). \rev{Absolute gains} over
-\GlobalModel{} are \OETransientGlobalLowAbsolute--\OETransientGlobalHighAbsolute~deg/s,
-\rev{with improvements} in \OETransientGlobalLowFleetWins/10 fleets at 13 m/s
-and all ten at 21 and 29 m/s.
-
-Figure~\ref{fig:oe-transient} \rev{shows} two \rev{vehicles selected} before this evaluation.
-\rev{Across the fleet, heavy-family} vehicles benefit most consistently, \rev{while} the
-handling-family mean slightly favors \GlobalModel{} at 13 and 29 m/s.
-\RestrictedLocal{} and \rev{\SmoothLocal{}} violate bounds in
-\OETransientRestrictedTotalViolations/900 and
-\OETransientSmoothTotalViolations/900 runs. \rev{These failed responses remain
-in the} means \rev{and produce large RMSE values, so tracking error must be read
-together with the violation counts}.
-
-\subsection{\rev{Tracking under varying} speed}
-Two supporting 12-s \rev{stress} tests prescribe $11\to29\to15$ and
-$29\to12\to28$ m/s, with peak nominal lateral demand up to $7.7$ m/s$^2$.
-\revred{Both profiles are evaluated on all 300 vehicles, giving
-$10\times30\times2=600$ runs per method.} \rev{\GroupedFL{} satisfies} the bounds
-in all 600 \rev{runs}.
-Mean paired fleet-relative gains over \NominalLTI{} are
-\OECtrlNominalModerateGain\% and \OECtrlNominalHardGain\%, versus
-\OECtrlGlobalModerateGain\% and \OECtrlGlobalHardGain\% over \GlobalModel{}.
-\rev{In} these stress tests, all 100 heavy-family \rev{vehicles} improve over
-\GlobalModel{} and all 100 handling-family \rev{vehicles} worsen.
-\rev{The control benefit therefore depends on the maneuver and} recipient,
-\rev{even when fleet-average identification improves}.
-\endgroup
-
-\section{\rev{Discussion}}
-\begingroup
-\rev{The results support sharing observations that are both dynamically similar
-and complementary in speed. Local accuracy alone does not resolve missing
-scheduling directions, and physical family membership does not ensure a
-well-conditioned group regression. The current assignment procedure does
-not enforce these information requirements. Recipient-level coverage and
-conditioning checks are therefore important before using a shared model}.
-
-\rev{Closed-loop gains over \GlobalModel{} are small and recipient-dependent.
-The tests use simulated vehicles, common controller weights, and noise-free
-state feedback}.
-Prescribed-speed \rev{lateral dynamics omit} longitudinal tire forces, braking
-load transfer, and combined slip, \rev{so the variable-speed tests} are \rev{scheduling
-stress tests rather than validation of complete maneuver feasibility.
-Nonlinear and} varying-speed stability, \rev{observer-based control}, and \rev{full path
-tracking remain untested. All vehicles contribute local data}, so transfer
-to new vehicles \rev{requires separate evaluation}.
-\endgroup
-
-\section{Conclusion}
-\begingroup
-\revred{Limited local speed coverage leaves each vehicle's LPV model underdetermined.
-We address this by sharing complementary observations among vehicles with similar
-dynamics. Local OE identification supplies fixed-speed estimates, which are combined
-into group-specific LPV models without exchanging trajectories.}
-Across ten independent simulated fleets, mean error at locally unobserved
-speeds is \OEFederatedUnseen\%, compared with \OESmoothLocalUnseen\%
-for \SmoothLocal{} and \OEGlobalUnseen\% for \GlobalModel{}.
-\rev{Controllers designed from the learned models improve mean yaw-rate tracking
-over a fixed nominal controller} and satisfy the tested constraints in all
-1500 \rev{grouped-model runs}. \revred{Additional tracking gains over global pooling
-are small and recipient-dependent.} Future work should assess measured vehicle data
-and develop recipient-level checks for harmful transfer before \rev{controller} deployment.
-\endgroup
-
+\balance
 \begin{thebibliography}{9}
-\bibitem{toth2010lpv}
-R.~T\'oth, \emph{Modeling and Identification of Linear Parameter-Varying
-Systems}, ser. Lecture Notes in Control and Information Sciences, vol.~403.
-Berlin, Germany: Springer, 2010, doi: 10.1007/978-3-642-13812-6.
-\bibitem{bamieh2002}
-B.~Bamieh and L.~Giarr\'e, ``Identification of linear parameter varying
-models,'' \emph{Int. J. Robust Nonlinear Control}, vol.~12, no.~9,
-pp.~841--853, 2002, doi: 10.1002/rnc.706.
-\bibitem{ferranti2017}
-F.~Ferranti and Y.~Rolain, ``A local identification method for linear
-parameter-varying systems based on interpolation of state-space matrices
-and least-squares approximation,'' \emph{Mech. Syst. Signal Process.},
-vol.~82, pp.~478--489, 2017, doi: 10.1016/j.ymssp.2016.05.037.
-\bibitem{mcmahan2017fedavg}
-H.~B. McMahan, E.~Moore, D.~Ramage, S.~Hampson, and B.~Ag\"uera y Arcas,
-``Communication-efficient learning of deep networks from decentralized data,''
-in \emph{Proc. AISTATS}, ser. Proc. Mach. Learn. Res., vol.~54,
-2017, pp.~1273--1282.
-\bibitem{wang2023fedsysid}
-H.~Wang, L.~F. Toso, and J.~Anderson, ``FedSysID: A federated approach to
-sample-efficient system identification,'' in \emph{Proc. L4DC},
-ser. Proc. Mach. Learn. Res., vol.~211, 2023, pp.~1308--1320.
+\bibitem{rajamani2012}
+R.~Rajamani, \emph{Vehicle Dynamics and Control}, 2nd ed.
+Springer, 2012, doi: 10.1007/978-1-4614-1433-9.
+\bibitem{dinh2020pfedme}
+C.~T. Dinh, N.~H. Tran, and T.~D. Nguyen,
+``Personalized federated learning with Moreau envelopes,''
+in \emph{Advances in Neural Information Processing Systems}, vol.~33, 2020,
+pp.~21394--21405.
 \bibitem{ghosh2020ifca}
-A.~Ghosh, J.~Chung, D.~Yin, and K.~Ramchandran, ``An efficient framework
-for clustered federated learning,'' in \emph{Advances in Neural Information
-Processing Systems}, vol.~33, 2020, pp.~19586--19597.
+A.~Ghosh, J.~Chung, D.~Yin, and K.~Ramchandran,
+``An efficient framework for clustered federated learning,''
+in \emph{Advances in Neural Information Processing Systems}, vol.~33, 2020,
+pp.~19586--19597.
+\bibitem{wang2023fedsysid}
+H.~Wang, L.~F. Toso, and J.~Anderson,
+``FedSysID: A federated approach to sample-efficient system identification,''
+in \emph{Proc. L4DC}, ser. Proc. Mach. Learn. Res., vol.~211, 2023,
+pp.~1308--1320.
 \bibitem{toso2023clusteredsysid}
-L.~F. Toso, H.~Wang, and J.~Anderson, ``Learning personalized models with
-clustered system identification,'' in \emph{Proc. IEEE CDC}, 2023,
-pp.~7162--7169, doi: 10.1109/CDC49753.2023.10383950.
-\bibitem{kececi2025clustercraft}
-E.~Ke\c{c}eci, M.~G\"uzelkaya, and T.~Kumbasar, ``Redefining clustered
-federated learning for system identification: The path of ClusterCraft,''
-\emph{arXiv preprint arXiv:2505.16857}, 2025.
-\bibitem{weber2026ifac}
-J.~Weber et al., ``Uncertainty-aware clustered federated identification for
-controller design: Application to lateral dynamics and yaw-rate tracking,''
-accepted for publication in \emph{Proc. IFAC World Congress}, 2026.
+L.~F. Toso, H.~Wang, and J.~Anderson,
+``Learning personalized models with clustered system identification,''
+in \emph{Proc. IEEE CDC}, 2023, pp.~7162--7169,
+doi: 10.1109/CDC49753.2023.10383950.
+\bibitem{cerone2011}
+V.~Cerone, D.~Piga, and D.~Regruto,
+``Set-membership LPV model identification of vehicle lateral dynamics,''
+\emph{Automatica}, vol.~47, no.~8, pp.~1794--1799, 2011,
+doi: 10.1016/j.automatica.2011.04.016.
 \end{thebibliography}
 \end{document}

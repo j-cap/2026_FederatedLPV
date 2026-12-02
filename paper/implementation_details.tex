@@ -1,177 +1,253 @@
 \documentclass[10pt]{article}
 \usepackage[margin=25mm]{geometry}
-\usepackage{amsmath,amssymb,hyperref}
-\usepackage{xcolor}
-\definecolor{revisionred}{RGB}{0,0,0}
-\definecolor{focusedrevision}{RGB}{190,0,0}
-\newcommand{\focusrev}[1]{\textcolor{focusedrevision}{#1}}
-\title{Implementation Notes for Federated LPV Identification}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\title{Implementation Notes for Personalized Federated Identification\\of Continuous-Time Vehicle Dynamics}
 \author{}
-\date{}
+\date{Working draft, 2 December 2026}
 \begin{document}
 \maketitle
-These notes accompany the manuscript and record numerical settings omitted
-from its main explanation. They do not change the estimators, simulated
-trajectories, search budgets, or evaluation results.
+These notes specify the implementation and evidence behind the companion
+manuscript. They describe the nonlinear continuous-time physical estimator.
+The earlier state-OE/coefficient-map estimator and its LQI experiments are
+historical studies and are not inputs to this manuscript's numerical claims.
 
-\section{\focusrev{Development and evaluation cohorts}}
-\focusrev{The development stages use distinct fleets. Basis selection in
-\nolinkurl{code/config/experiment_10a.json} uses seeds 301--310 and reference
-Jacobians for blocked-speed validation. Smoothness selection in
-\nolinkurl{code/config/paper_local_smoothness.json} uses seeds 321--330 under
-the earlier data-collection protocol, before the OE pipeline. Its selected
-penalty is inherited without retuning. The OE pipeline is developed on
-seeds 1301--1303; the final identification evaluation uses previously reserved
-seeds 1311--1320. Thus the ten basis-development fleets in Figure~2(a) are
-neither the three OE pilot fleets nor the ten evaluation fleets. Development
-reference matrices support basis and penalty selection; evaluation reference
-matrices do not enter fitting or grouping.}
+\section{Model and observation boundary}
+The plant and estimator use the same four-state tanh bicycle model with axle
+force relaxation. The states are sideslip, yaw rate and front/rear lateral
+force per unit mass. The fitted positive vector is
+\[\theta=[C_f/m,C_r/m,m/I_z,\mu,\sigma_f,\sigma_r]^\top.\]
+Only yaw rate is observed. Applied steering, constant longitudinal speed and
+axle geometry are known. Every training and forecast record starts at the
+known settled zero state. No hidden-state measurements or measured derivatives are supplied. No
+evaluation vehicle's generating six-coordinate vector is supplied to the
+optimizer or learned assignment step.
+All simulation equations use radians internally. Displayed yaw RMSEs use deg/s.
 
-\section{Local output-error estimation}
-The 44-s identification maneuver uses a four-second cosine ramp within the
-initial 20-s settling interval, a four-second hold, and a final 20-s
-identification segment. At $T_s=0.01$ s, only the final segment supplies the
-2000 transitions used by OE. Both training and validation use noisy full-state
-measurements, while identification uses known applied steering.
+The local loss sums squared yaw residuals divided by the squared noise
+standard deviation over all 1201 output samples, including the initial sample.
+It is not a mean squared loss. The common penalty multiplier is
+$W=\operatorname{diag}(10,10,10,0,4,4)$ in log coordinates.
+Consequently friction is not regularized and its center value does not affect
+the objective. Positive fitted ratios do not imply recovery of absolute
+mass, inertia or stiffness. Nor does a small prediction error establish
+unique parameter recovery.
 
-The affine model estimates the four entries of $\boldsymbol A$, two entries
-of $\boldsymbol B$, the two-component offset, and the initial state.
-Trust-region least squares uses analytic sensitivities and at most 300
-function evaluations per start. Four initializations are compared: an affine
-OLS estimate with initial spectral radius capped at 0.995,
-$\boldsymbol A=0.9\boldsymbol I_2$, $\boldsymbol A=0.98\boldsymbol I_2$,
-and the nominal 20-m/s model. The cap applies only to initialization.
-No stability projection is imposed on the final OE estimate. The converged
-solution with the lowest training loss is selected.
+\section{Input signals and numerical integration}
+Records have duration $T=12$ s, sample period $T_s=0.01$ s and a one-second
+taper. For the appropriate row of Table~\ref{tab:probes}, construct
+\begin{align*}
+ w(t)&=\sin^2\!\left[\frac\pi2\min\{t,\ T-t,\ 1\}\right],\\
+ u_0(t)&=w(t)\sum_j a_j\sin(2\pi f_j t+\phi_j),\\
+ u(t_k)&=\frac{0.35\pi}{180}\,
+ \frac{u_0(t_k)}{\max_\ell|u_0(t_\ell)|}.
+\end{align*}
+Time is expressed in seconds in the taper formula. The final input sample is
+discarded so that $N$ zero-order-held inputs produce $N+1$ output samples.
+Yaw training noise is independent Gaussian noise with standard deviation
+$0.03\pi/180$ rad/s. Forecast scoring uses clean plant yaw and no noisy
+reference. The training probe is common and prescribed; the slow and broadband
+probes are reserved for post-selection forecasts.
 
-Trajectory checks require steering amplitude and rate bounds,
-$|\beta|\leq5^\circ$, and $|a_y|\leq6$ m/s$^2$. During the final 2 s before
-identification, the absolute difference between mean yaw rate and its reference must not exceed
-$\max\{10^{-3}\,\mathrm{rad/s},0.01v\kappa_0\}$.
-The absolute fitted slopes of $\beta/(0.25^\circ)$ and
-$r/(2^\circ/\mathrm{s})$ must not exceed $0.02\,\mathrm{s}^{-1}$.
-Limiter activation is allowed because the actual applied input is recorded.
-A failed local fit or trajectory check invalidates the fleet condition;
-no individual vehicles are removed or replaced.
+\begin{table}[ht]
+\centering\caption{Input component frequencies, weights and phases}\label{tab:probes}
+\begin{tabular}{@{}llll@{}}\toprule
+Probe & $f_j$ (Hz) & $a_j$ & $\phi_j$ (rad) \\
+\midrule
+Training & $(0.35,0.70,1.20)$ & $(1,0.6,0.35)$ & $(0,1,2)$ \\
+Slow & $(0.16,0.42)$ & $(1,0.15)$ & $(0.5,1.4)$ \\
+Broadband & $(0.45,0.85,1.35)$ & $(1,0.6,0.35)$ & $(0.7,1.8,0.4)$ \\
+\bottomrule\end{tabular}
+\end{table}
 
-\section{Basis normalization and smoothness penalty}
-\textcolor{revisionred}{Development-stage blocked-speed validation selected the
-basis using a one-standard-error rule with a relative-error floor of $10^{-4}$.}
-The raw basis is
+Nonlinear RK4 integration uses ten internal steps per sample, with a maximum
+step of 0.001 s. The simulator checks that this step is at most half the
+shortest axle relaxation time at the specified speed. Complex-step
+sensitivities use a perturbation of $10^{-25}$ in each fitted log coordinate.
+The count-development implementation compiles the same RK4 arithmetic and
+checks prediction/Jacobian agreement before fitting. It does not replace the
+physical model or retune an optimizer. Reused $K=1$ and $K=3$ results retain
+their original fitting provenance.
+
+Operating checks require $|\beta|\leq5^\circ$, $|a_y|\leq6$ m/s$^2$ and
+$|\dot\delta|\leq30^\circ$/s on the prescribed records. They do not establish
+closed-loop safety or robustness outside those records.
+
+\section{Population adaptation and nominal prior}
+The distribution adapts the Compact/Sport/SUV lateral blocks from the CFL-FF
+population in repository \nolinkurl{j-cap/2026_CFL_FF}, source commit
+\nolinkurl{6bc92119910f10a853309e26f32cefe68ff9c5d4}.
+The family anchors are in Table~\ref{tab:anchors}. The Pacejka small-slip
+slope is mapped to a tanh stiffness using $C_j=B_jC_j^{\rm shape}\mu F_{zj}$.
+The Pacejka shape coefficient $E$ is sampled in the source distribution but
+does not enter this small-slip mapping. The simulated trajectories use the
+tanh law rather than the original Pacejka force law.
+
+\begin{table}[ht]
+\centering\caption{Unloaded population anchors}\label{tab:anchors}
+\begin{tabular}{@{}lrrrrll@{}}\toprule
+Family & $m$ (kg) & $I_z$ (kg m$^2$) & $l_f$ (m) & $l_r$ (m)
+& Front $(B,C,E)$ & Rear $(B,C,E)$ \\
+\midrule
+Compact & 1220 & 1500 & 1.05 & 1.45 & $(9,1.27,0.93)$ & $(10,1.27,0.93)$ \\
+Sport & 1520 & 1800 & 1.15 & 1.35 & $(13.5,1.38,0.86)$ & $(14,1.38,0.86)$ \\
+SUV & 2550 & 5200 & 1.30 & 1.55 & $(7.5,1.22,0.95)$ & $(8,1.22,0.95)$ \\
+\bottomrule\end{tabular}
+\end{table}
+
+Correlated log variation of mass and inertia has standard deviation 0.03 and
+correlation 0.72. A common log geometry perturbation also has standard
+deviation 0.03. Axle tire coefficients receive independent additive standard
+deviations $(0.05,0.015,0.015)$ for $(B,C,E)$.
+A payload fraction $\gamma$ is uniform on $[0,0.25]$ and its position
+$x/L$ is uniform on $[-0.20,0.25]$, with positive $x$ forward of the unloaded
+center of gravity. Before manufacturing variation, the update is
+\begin{align*}
+ m^+&=m(1+\gamma), & I_z^+&=I_z+\frac{m\gamma}{1+\gamma}x^2,\\
+ l_f^+&=l_f-\frac{\gamma x}{1+\gamma}, &
+ l_r^+&=l_r+\frac{\gamma x}{1+\gamma}.
+\end{align*}
+Independent axle tire-condition multipliers are uniform on $[0.85,1.10]$.
+Six further independent log perturbations with standard deviation 0.02 affect
+mass, inertia, both geometry lengths and both axle $B$ values.
+The source code fixes the draw order and does not reject/resample vehicles.
+
+True friction is 0.9 and true relaxation lengths are $(0.4,0.7)$ m for every
+vehicle. Thus these coordinates are estimated but are not heterogeneous in
+the generating population. There are six vehicles per family, with two at
+each training speed. IDs and client order are randomized. Learned grouping
+uses opaque IDs and fitted vectors. OracleFamily and the stratified
+MixedGroups comparator deliberately use the family metadata.
+
+The nominal physical vector is approximately
 \[
-\boldsymbol b(v)=[1,v^{-1},v^{-2},z,z^2,z^3,z^4]^\top,
-\qquad z=(v-20)/10.
+ \theta_0=(59.6046761,50.8294588,0.7753503,0.9,0.4,0.7).
 \]
-Stacking its rows on 401 equally spaced speeds from 10 to 30 m/s gives
-$\boldsymbol B_{\rm ref}=\boldsymbol Q\boldsymbol R$ by reduced QR,
-where $\boldsymbol Q\in\mathbb R^{401\times7}$ has orthonormal columns.
-The common basis satisfies
-$\boldsymbol\phi(v)^\top=\boldsymbol b(v)^\top\boldsymbol R^{-1}$.
-The 401 nodes are numerical normalization and quadrature points, not
-additional identification observations. Normalization preserves the function
-span, but coefficient ridge penalties and reported condition numbers refer
-to these normalized coordinates.
+It is the geometric mean of 2000 independent design draws per family using
+design seed 9202711. Design draws do not use evaluation fits or test errors.
+The nominal relaxation lengths equal the common true lengths. This strong
+reference is disclosed rather than treated as a weak uninformed baseline.
 
-For Smooth Local, $\boldsymbol Q_2\in\mathbb R^{401\times7}$ factors the
-trapezoidal approximation of
+\section{Local solver and federated stopping rules}
+Bounds in physical coordinates are
 \[
-\frac12\int_{-1}^{1}
-\left\|\frac{d^2}{dz^2}
-  [\boldsymbol\phi(20+10z)^\top\boldsymbol\Theta]\right\|_2^2\,dz.
+ [15,150],\ [15,150],\ [0.25,1.6],\ [0.4,1.5],\ [0.15,1.5],\ [0.15,1.5]
 \]
-Affine functions in $z$ are unpenalized. The objective combines mean local
-squared error, this curvature penalty with weight $\alpha$, and numerical
-ridge $\eta=10^{-16}$. Development compared
-$\alpha\in\{10^{-6},10^{-4},10^{-2},1,10^2,10^4,10^6\}$ and selected the
-largest penalty within one standard error of the best fleet mean,
-$\alpha=10^6$. Evaluation retains that setting, with all seven penalties
-reported separately as sensitivity checks.
+in the parameter order stated above. Logarithms give the solver bounds.
+Local fitting uses bounded trust-region least squares with Jacobian scaling,
+$\mathrm{ftol}=\mathrm{xtol}=10^{-8}$ and $\mathrm{gtol}=10^{-7}$.
+The three initial physical vectors are $\theta_0$,
+$(40,55,0.55,0.65,0.3,1.0)$ and $(80,65,1.0,1.2,1.0,0.3)$.
+The initial Local OE and NominalPrior stages allow 150 function evaluations
+per attempt and retain the converged eligible attempt with the smallest
+training objective. There is no test-error selection.
 
-\section{Group regression and numerical equivalence}
-The group search uses $K=1,\ldots,5$, one start for $K=1$, twelve seeded
-K-means starts otherwise, at most 30 assignment iterations, and at least
-five vehicles per group. Unchanged assignments stop iteration early.
-Ties choose the lowest group index. A final changed assignment is followed
-by a regression refit and score calculation without another reassignment.
-The ridge term is $\rho=10^{-8}+10^{-12}$, including the numerical diagonal
-adjustment.
-
-Assignment scales use the population standard deviations $\tau_j$ of target
-entries over all observed vehicle--speed rows. Define
-$s_j=\max\{\tau_j,0.05\operatorname{median}(\tau_1,\ldots,\tau_6)\}$
-and $\boldsymbol D=\operatorname{diag}(s_1,\ldots,s_6)$.
-The server computes moments using the population divisor $\sum_i n_i$,
-checks all scales are positive, and fixes them for the search. K-means
-initialization instead standardizes each mean-residual entry across clients
-to zero mean and unit variance, using unit scale for constant entries.
-
-\begingroup\color{focusedrevision}
-For fixed group count $K$ and positive diagonal scaling matrix
-$\boldsymbol D$, define
+A learned-prior client update allows 50 function evaluations. Its available
+flag requires a finite objective no larger than the starting objective plus
+$10^{-7}\max\{1,J_{\rm start}\}$. Local optimizer convergence is recorded
+separately. A group run has at most 80 communication rounds. Termination
+requires all local optimizers to converge, unchanged assignments,
 \[
- \mathcal J(\{g_i\},\{\boldsymbol\Theta_g\})=
- \sum_i\|(\boldsymbol Y_i-\boldsymbol\Phi_i\boldsymbol\Theta_{g_i})
-                  \boldsymbol D^{-1}\|_F^2
- +\rho\sum_{g=1}^{K}\|\boldsymbol\Theta_g\boldsymbol D^{-1}\|_F^2.
+ \frac{|J^{t}-J^{t-1}|}{\max\{1,|J^{t-1}|\}}<10^{-6},\qquad
+ \max_i\|z_i^t-z_i^{t-1}\|_\infty<10^{-3}.
 \]
-For a fixed partition, each group's normal equations are
-\[
- \left[\left(\sum_{i\in\mathcal I_g}\boldsymbol G_i+\rho\boldsymbol I\right)
- \boldsymbol\Theta_g-\sum_{i\in\mathcal I_g}\boldsymbol H_i\right]
- \boldsymbol D^{-2}=\boldsymbol 0.
-\]
-Since $\boldsymbol D$ is invertible, these give the same regression solution
-as the unscaled residual and unscaled ridge objective. With coefficients
-fixed, lowest-score assignment minimizes the residual term over the labels;
-the penalty is independent of those labels. Consequently, both exact updates
-are nonincreasing in $\mathcal J$. The implementation discards starts whose
-assignments violate the minimum group size; it does not solve a constrained
-assignment problem. The final refit after the iteration limit also minimizes
-$\mathcal J$ for the final labels. This fixed-$K$ property does not establish
-global optimality, adequate coverage, or convergence of the finite-budget
-search to a stationary partition. The BIC-based selection across candidates
-remains a heuristic and is not a descent step for $\mathcal J$.
-\endgroup
+An objective increase above $10^{-6}\max\{1,|J^{t-1}|\}$ stops the run and
+preserves the checkpoint. An exhausted budget is not relabeled converged.
+The active count and empty groups remain visible. There is no minimum-size
+or group-balance constraint.
 
-For fixed group assignments, a separate centralized augmented least-squares
-solve uses exactly the same targets, basis, and ridge. Coefficients and
-speed-grid predictions must agree with the summed-statistics solution
-within $10^{-8}$. This tests regression equivalence for the same partition,
-not equality of independently selected groupings. The prespecified primary
-comparison also requires all ten fleets to pass fit and trajectory checks,
-and both adjusted confidence-interval lower bounds to exceed zero.
+For $K>1$, weighted-log K-means uses one initialization per restart with seeds
+1701, 1702 and 1703. Each restart starts from the same fitted Local OE
+vectors. Initial centers are the corresponding arithmetic means in log
+coordinates. Assignment ties choose the lowest center index. Nonempty
+centers are updated by arithmetic means; empty centers are retained.
+The smallest converged final objective selects the restart, with a fixed
+restart-key tie rule. The complete search uses $K=1,\ldots,6$ and the
+main-text at-most-$K$ envelope and endpoint-chord rule. Count development
+reuses existing $K=1$ and $K=3$ fits and all 54 local-stage checkpoints.
+It adds only the 36 $K=2,4,5,6$ group attempts.
 
-If $\boldsymbol\Phi_g$ stacks a group's design matrices, unregularized
-regression has a unique minimizer precisely when
-$\operatorname{rank}\boldsymbol\Phi_g=L$. This follows because
-$\boldsymbol\Phi_g^\top\boldsymbol\Phi_g$ is positive definite exactly
-under full column rank. Otherwise a nonzero coefficient perturbation in
-the nullspace leaves all observed predictions unchanged. With exact targets
-from a common coefficient matrix, full rank also gives exact recovery of
-that matrix. Neither this conditional statement nor ridge regularization
-proves that the assignment procedure finds informative groups.
+For fixed count, each exact block update is nonincreasing: the old client
+vector is feasible for its local subproblem; nearest-center assignment
+minimizes the assignment-dependent quadratic term; and the mean minimizes
+the center-dependent quadratic term. Finite-budget nonlinear solves need not
+find global minima. The descent observation does not prove a global optimum,
+finite termination or a correct physical partition.
 
-\section{Control and reproducibility}
-\focusrev{Controller synthesis uses the homogeneous design model
-$\boldsymbol x_{k+1}=\widehat{\boldsymbol A}\boldsymbol x_k+
-\widehat{\boldsymbol B}u_k$ and common LQI weights fixed before the OE pilot.
-The weights are inherited from the preceding LQI setup rather than optimized
-on the OE pilot or evaluation outcomes. OE offsets and initial states are not
-scheduled. The prefilter gives zero-integral equilibrium for this homogeneous
-model. An equilibrium of an affine model would instead require
-$(\boldsymbol I-\widehat{\boldsymbol A})\boldsymbol x_{\rm eq}
--\widehat{\boldsymbol B}u_{\rm eq}=\widehat{\boldsymbol c}$.
-The implemented controller acts on the physical states $[\beta,r]^\top$,
-without an identified trim schedule. The nonlinear tracking experiments
-evaluate this design choice; the homogeneous equilibrium calculation does not
-establish exact nonlinear trim or stability.} Control evaluation
-uses noise-free state feedback, a 12-degree steering bound, a 120-degree/s
-rate bound, and a 6-degree sideslip bound. The identification controller's
-rate bound is instead 30 degrees/s.
-The complete variable-speed protocol and six-method results are recorded in
-\texttt{docs/oe\_lqi\_validation.html} and
-\texttt{report/oe\_lqi\_validation\_analysis.html}.
-The independent evaluation configuration and local-estimation code are in
-\texttt{code/config/paper\_oe\_lpv\_confirmation.json} and
-\texttt{code/src/federated\_lpv/fixed\_lti\_identification.py}.
+Each ordinary round transmits six log-center coordinates per client downward
+and six fitted coordinates plus one scalar data loss upward. Initial vectors,
+control/status metadata, IDs and speed-support metadata are additional.
+No formal privacy or measured communication-performance claim is made.
+Support intervals use a speed tolerance of $10^{-10}$ m/s. Forecast fallback
+uses that same client's SharedPrior fit, which is already available from the
+$K=1$ candidate.
+
+\section{Cohorts, endpoints and protocol history}
+Development uses seeds 2301--2303. Count fitting and selection occur without
+forecast errors or family labels. Retrospective family agreement, best
+predictive count and truncated-search-range checks are diagnostics only.
+Nine leave-one-restart-out choices measure initialization sensitivity rather
+than data-resampling uncertainty.
+
+The earlier unguarded confirmation uses seeds 2401--2410. It does not meet
+all frozen success conditions. The safeguard is first evaluated on those
+already opened results and is therefore post hoc there. The guarded
+fixed-count confirmation uses fresh seeds 2501--2510 after the rule is
+specified. Its two data allocations are complementary 13/21/29-m/s records
+and same-speed 13-m/s records. The same-speed learned-group stages for seeds
+2506 and 2509 lack a converged eligible restart under the frozen budget.
+The primary-only recovery is specified after that training failure and before
+test evaluation. It keeps all ten primary fleets and the original primary
+metric, models, guard and thresholds. It does not replace or complete the
+unavailable paired coverage endpoint. No failed fleet is removed from the
+reported primary mean.
+
+For each vehicle, the primary endpoint averages two forecast probes at the
+two locally unseen anchor speeds. Four case RMSEs become one vehicle mean.
+Vehicle means become fleet means. Ten fleet means become the primary mean.
+No noisy test output is used as the reference. The broader 9, 17, 25 and
+33-m/s query results are secondary diagnostics. The 9/33-m/s rows lie beyond
+the fleet-covered 13--29-m/s range.
+
+Bootstrap seed 552910 supplies 10000 samples of ten fleets with replacement.
+Each baseline-minus-method paired difference is averaged within a resample.
+Its 2.5th and 97.5th percentiles give a marginal 95\% interval. Clients and
+forecast cases are not treated as independent replication units. Both
+primary comparisons require a positive interval lower bound, a pooled mean
+gain of at least 5\% and at least eight fleet wins. Numerical and operating
+checks must also pass. These are practical conditions for this simulation
+protocol and do not imply a universal significance or safety statement.
+
+No new adaptive-K confirmation is frozen or executed in the present draft.
+The ten-fleet fixed-count numbers must not be used as if the full adaptive
+pipeline produced them. A fresh adaptive study must freeze its candidate
+range, restart policy, failure handling and forecast rule before evaluation.
+
+\section{Reproducibility and draft status}
+\nolinkurl{paper/prepare_continuous_time_manuscript.py} reads only saved
+JSON/CSV evidence. It imports no experiment, optimizer or vehicle-simulation
+module. It generates numerical LaTeX commands and four vector figures.
+The source lock checks 26 files, including the planning evidence map,
+recorded analyses, tables, configuration and generator. SHA-256 checks use
+CRLF-to-LF normalization. The asset manifest hashes every generated include
+and figure. Figure regeneration does not refit models or simulate trajectories.
+
+The fixed-count primary analysis and its separate result review are recorded at
+\begin{quote}\footnotesize
+\nolinkurl{results/tables/paper_cfl_coverage_primary_recovery_analysis.json}
+\end{quote}
+The count-development review and its underlying analysis, count curves and
+selection tables are recorded at
+\begin{quote}\footnotesize
+\nolinkurl{results/tables/paper_cfl_k_selection_review.json}
+\end{quote} The current development archive
+has 36 missing client-update journals. Expected source hashes are preserved
+and numerical snapshots/scalar checks pass. Restoring those original journals
+is distinct from reconstructing a run with new optimizations.
+
+The claim--evidence map contains eleven scoped claims and records the
+fixed-count, development, earlier failed and pending cohorts separately.
+The integration record maps those claims to manuscript sections. There is
+no new physical-parameter recovery, formal privacy, measured-fleet,
+new-client or closed-loop control result in this draft.
 \end{document}
