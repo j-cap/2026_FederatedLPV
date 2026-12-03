@@ -33,3 +33,13 @@ separate action.
 Whenever preparing an experiment for the user to run locally, include the exact
 run commands and the matching `git add`, `git commit`, and `git push` commands
 for its checkpoints, result tables and reports in the final handoff.
+
+## Active manuscript repository
+
+The active LaTeX manuscript and Overleaf synchronization target are in
+`j-cap/2026_FederatedLPV_Paper`. Edit prose, equations, references and captions
+there. This code repository retains experiments, audits, figure generators and
+the initial manuscript snapshot in `paper/` at commit `5a9110c`.
+When updating results, audit the evidence here and transfer only the intended
+numerical include and figures. Preserve subsequent paper-repository edits.
+See `docs/paper_repository.md` for the workflow.

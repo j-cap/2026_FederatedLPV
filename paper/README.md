@@ -1,6 +1,14 @@
-# Continuous-time identification manuscript
+# Continuous-time manuscript assets and import snapshot
 
-The active draft is **Personalized Federated Identification of Continuous-Time
+The active manuscript is maintained in
+[j-cap/2026_FederatedLPV_Paper](https://github.com/j-cap/2026_FederatedLPV_Paper).
+Edit LaTeX and captions there or in its linked Overleaf project. This directory
+retains the snapshot imported from code commit `5a9110c` and the numerical
+asset-generation workflow. Its LaTeX and upload bundle reproduce that initial
+snapshot; they do not track later edits in the paper repository. See
+[the repository workflow](../docs/paper_repository.md).
+
+The imported draft is **Personalized Federated Identification of Continuous-Time
 Vehicle Dynamics**. Its method, abstract, results, figures and implementation
 notes follow the [revised outline and claim-evidence map](../docs/continuous_time_manuscript_plan.md).
 The draft is a clean reading copy with black text and an anonymous author block.

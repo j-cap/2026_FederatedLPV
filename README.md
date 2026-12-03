@@ -7,12 +7,15 @@ sharing between compatible vehicles**. See the
 [short paper story](docs/continuous_time_paper_story.md) and
 [full evidence consolidation](docs/fl_lpv_consolidation_2026_12_02.md).
 
-The [active LaTeX manuscript](paper/main.tex) follows the
-[revised outline and claim–evidence map](docs/continuous_time_manuscript_plan.md).
-Its method, figures and numerical includes describe the continuous-time physical
-estimator. Fixed-count primary evidence and adaptive-K development remain
-separate; fresh confirmation of the complete adaptive method is pending.
-See [the manuscript build and Overleaf bundle](paper/README.md).
+The [active manuscript and Overleaf synchronization target](https://github.com/j-cap/2026_FederatedLPV_Paper)
+are maintained in a dedicated paper repository. This repository remains the
+source of truth for experiments and numerical evidence. Its `paper/` folder
+retains the initial manuscript snapshot and asset-generation tools.
+See [the repository split and editing workflow](docs/paper_repository.md).
+
+The manuscript follows the [revised outline and claim–evidence map](docs/continuous_time_manuscript_plan.md).
+Fixed-count primary evidence and adaptive-K development remain separate; fresh
+confirmation of the complete adaptive method is pending.
 
 The [K=1–6 development study](docs/cfl_k_selection_result_review.md) is complete:
 the frozen training-only elbow chooses K=3 in all three reused fleets and
